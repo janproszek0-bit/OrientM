@@ -15,76 +15,1446 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
     :root {
-      --bg: #050608;
-      --bg-elev: #0B0D11;
-      --surface: #101318;
-      --surface-2: #171B22;
-      --border: rgba(255, 255, 255, 0.11);
-      --border-soft: rgba(255, 255, 255, 0.06);
-      --border-strong: rgba(0, 229, 255, 0.45);
-      --text: #F5F7FA;
-      --text-muted: #9AA3B2;
-      --text-dim: #616A78;
-      --neon-cyan: #00E5FF;
-      --neon-cyan-soft: rgba(0, 229, 255, 0.13);
-      --neon-red: #FF2A4B;
-      --neon-red-soft: rgba(255, 42, 75, 0.14);
-      --neon-lime: #39FF88;
-      --neon-lime-soft: rgba(57, 255, 136, 0.13);
-      --radius-lg: 18px;
-      --radius-md: 14px;
-      --radius-sm: 10px;
-      --radius-pill: 9999px;
-      --shadow: 0 20px 50px rgba(0, 0, 0, 0.68);
+      --bg: #050608; --bg-elev: #0B0D11; --surface: #101318; --surface-2: #171B22;
+      --border: rgba(255,255,255,0.11); --border-soft: rgba(255,255,255,0.06); --border-strong: rgba(0,229,255,0.45);
+      --text: #F5F7FA; --text-muted: #9AA3B2; --text-dim: #616A78;
+      --neon-cyan: #00E5FF; --neon-cyan-soft: rgba(0,229,255,0.13);
+      --neon-red: #FF2A4B; --neon-red-soft: rgba(255,42,75,0.14);
+      --neon-lime: #39FF88; --neon-lime-soft: rgba(57,255,136,0.13);
+      --r-lg: 18px; --r-md: 14px; --r-sm: 10px; --r-pill: 9999px;
+      --shadow: 0 20px 50px rgba(0,0,0,0.68);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
-      --ease: 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      --ease: 0.2s cubic-bezier(0.22,1,0.36,1);
     }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     html, body {
       background-color: var(--bg);
       background-image:
-        radial-gradient(ellipse 75% 42% at 50% -12%, rgba(255, 255, 255, 0.06), transparent 62%),
-        radial-gradient(ellipse 48% 36% at 88% 8%, rgba(0, 229, 255, 0.05), transparent 60%),
-        radial-gradient(ellipse 45% 36% at 10% 95%, rgba(255, 42, 75, 0.045), transparent 60%);
-      background-attachment: fixed;
-      color: var(--text);
+        radial-gradient(ellipse 75% 42% at 50% -12%, rgba(255,255,255,0.06), transparent 62%),
+        radial-gradient(ellipse 48% 36% at 88% 8%, rgba(0,229,255,0.05), transparent 60%),
+        radial-gradient(ellipse 45% 36% at 10% 95%, rgba(255,42,75,0.045), transparent 60%);
+      background-attachment: fixed; color: var(--text);
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      line-height: 1.5;
-      min-height: 100vh;
-      overflow-x: hidden;
-      -webkit-font-smoothing: antialiased;
+      line-height: 1.5; min-height: 100vh; overflow-x: hidden; -webkit-font-smoothing: antialiased;
     }
+    button { font-family: inherit; color: inherit; background: none; border: none; cursor: pointer; }
 
-    button {
-      font-family: inherit;
-      color: inherit;
-      background: none;
-      border: none;
-      cursor: pointer;
-    }
+    .app-header { position: sticky; top: 0; z-index: 60; background: rgba(5,6,8,0.88); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-bottom: 1px solid var(--border); padding: 12px 16px; }
+    .header-inner { max-width: 1180px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-logo { width: 42px; height: 42px; border-radius: 12px; background: linear-gradient(160deg,#161A22 0%,#090B0E 100%); border: 1px solid rgba(255,255,255,0.16); display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 22px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.08); flex-shrink: 0; }
+    .brand-name { font-family: 'Space Grotesk','Inter',sans-serif; font-size: 1.22rem; font-weight: 700; letter-spacing: 0.18em; color: #FFF; line-height: 1.1; }
+    .brand-sub { font-size: 0.63rem; font-weight: 600; color: var(--text-muted); letter-spacing: 0.2em; text-transform: uppercase; margin-top: 3px; }
+    .header-badge { display: inline-flex; align-items: center; gap: 7px; padding: 6px 13px; border-radius: var(--r-pill); background: var(--surface); border: 1px solid var(--border); font-size: 0.74rem; font-weight: 600; }
+    .pulse-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--neon-cyan); box-shadow: 0 0 10px var(--neon-cyan); flex-shrink: 0; }
 
-    .app-header {
-      position: sticky;
-      top: 0;
-      z-index: 60;
-      background: rgba(5, 6, 8, 0.88);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
-    }
+    .container { max-width: 1180px; margin: 0 auto; padding: 18px 14px calc(114px + var(--safe-bottom)); }
+    .control-strip { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+    @media (min-width: 820px) { .control-strip { flex-direction: row; align-items: center; justify-content: space-between; } }
+    .mode-scroll { display: flex; gap: 4px; overflow-x: auto; padding: 4px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-pill); scrollbar-width: none; }
+    .mode-scroll::-webkit-scrollbar { display: none; }
+    .seg-btn { padding: 8px 14px; border-radius: var(--r-pill); font-size: 0.77rem; font-weight: 600; color: var(--text-muted); transition: var(--ease); white-space: nowrap; flex-shrink: 0; }
+    .seg-btn:hover { color: #FFF; }
+    .seg-btn.active { background: #F5F7FA; color: #060709; font-weight: 700; box-shadow: 0 4px 16px rgba(255,255,255,0.16); }
+    .seg-btn.accent.active { background: var(--neon-cyan); color: #040B0F; font-weight: 800; box-shadow: 0 4px 18px rgba(0,229,255,0.36); }
+    .mode-banner { display: flex; align-items: center; gap: 10px; background: linear-gradient(90deg,rgba(255,255,255,0.04),rgba(0,229,255,0.05)); border: 1px solid var(--border); border-left: 3px solid var(--neon-cyan); border-radius: var(--r-md); padding: 10px 15px; margin-bottom: 16px; font-size: 0.81rem; color: var(--text-muted); }
+    .mode-banner strong { color: #FFF; }
 
-    .header-inner {
-      max-width: 1180px;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
+    .map-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 16px; box-shadow: var(--shadow); }
+    .map-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .map-title { font-family: 'Space Grotesk',sans-serif; font-size: 1rem; font-weight: 700; color: #FFF; }
+    .map-sub { font-size: 0.74rem; color: var(--text-dim); margin-top: 2px; }
+    .map-stage { background: radial-gradient(circle at 50% 34%,#171B24 0%,#07080B 100%); border: 1px solid var(--border-soft); border-radius: var(--r-md); padding: 18px 8px; display: flex; justify-content: center; }
+    .body-svg-wrap { width: 100%; max-width: 400px; }
+    .body-svg { width: 100%; height: auto; display: block; overflow: visible; }
+    .body-skin { fill: url(#bodySilGrad); stroke: #4B5362; stroke-width: 1.25; stroke-linejoin: round; }
+    #svg-body-front .body-skin { fill: url(#bodySilGradFront); }
+    .muscle-line { fill: none; stroke: rgba(255,255,255,0.2); stroke-width: 1; stroke-linecap: round; pointer-events: none; }
+    .muscle-fiber { fill: none; stroke: rgba(255,255,255,0.14); stroke-width: 0.9; stroke-linecap: round; pointer-events: none; }
+    .spine-bone { fill: rgba(240,244,248,0.5); stroke: rgba(255,42,75,0.78); stroke-width: 0.75; pointer-events: none; }
+    .body-zone { fill: rgba(255,255,255,0.05); stroke: rgba(255,255,255,0.28); stroke-width: 1.25; cursor: pointer; transition: fill 0.2s, stroke 0.2s, filter 0.2s; }
+    .body-zone:hover { fill: rgba(0,229,255,0.15); stroke: var(--neon-cyan); stroke-width: 1.9; }
+    .body-zone.selected { fill: rgba(0,229,255,0.24); stroke: var(--neon-cyan); stroke-width: 2.2; filter: drop-shadow(0 0 12px rgba(0,229,255,0.55)); }
+    .ptr-line { stroke: rgba(255,255,255,0.26); stroke-width: 0.9; fill: none; }
+    .ptr-dot { fill: var(--neon-cyan); }
+    .ptr-label { font-size: 9.8px; font-weight: 600; fill: var(--text-muted); cursor: pointer; }
+    .ptr-label:hover, .ptr-label.selected { fill: #FFF; font-weight: 800; }
+
+    .parts-grid { display: grid; grid-template-columns: 1fr; gap: 11px; }
+    @media (min-width: 600px) { .parts-grid { grid-template-columns: repeat(2,1fr); } }
+    @media (min-width: 960px) { .parts-grid { grid-template-columns: repeat(3,1fr); } }
+    .part-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); padding: 16px; text-align: left; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; transition: var(--ease); }
+    .part-card:hover { border-color: var(--neon-cyan); background: var(--surface-2); transform: translateY(-2px); box-shadow: var(--shadow); }
+    .part-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .part-card-name { font-family: 'Space Grotesk',sans-serif; font-size: 1rem; font-weight: 700; color: #FFF; }
+    .part-card-tag { font-size: 0.67rem; font-weight: 700; padding: 3px 9px; border-radius: var(--r-pill); background: rgba(255,255,255,0.08); color: var(--text-muted); white-space: nowrap; }
+    .part-card-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 4px; }
+    .part-card-foot { display: flex; align-items: center; justify-content: space-between; padding-top: 10px; border-top: 1px solid var(--border-soft); font-size: 0.76rem; font-weight: 700; color: var(--neon-cyan); }
+
+    .launch-bar { position: fixed; bottom: calc(74px + var(--safe-bottom)); left: 50%; transform: translateX(-50%) translateY(180%); width: calc(100% - 28px); max-width: 520px; z-index: 75; background: rgba(14,17,23,0.96); backdrop-filter: blur(18px); border: 1px solid var(--border-strong); border-radius: var(--r-lg); padding: 11px 12px 11px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; box-shadow: 0 22px 52px rgba(0,0,0,0.82); transition: transform 0.28s cubic-bezier(0.22,1,0.36,1); }
+    .launch-bar.visible { transform: translateX(-50%) translateY(0); }
+    .launch-name { font-family: 'Space Grotesk',sans-serif; font-size: 0.98rem; font-weight: 700; color: #FFF; }
+    .launch-sub { font-size: 0.73rem; color: var(--text-muted); }
+    .btn-launch { background: var(--neon-cyan); color: #04090D; padding: 10px 18px; border-radius: var(--r-pill); font-size: 0.82rem; font-weight: 800; white-space: nowrap; box-shadow: 0 4px 20px rgba(0,229,255,0.42); }
+
+    .session-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .session-back-group { display: flex; align-items: center; gap: 12px; }
+    .icon-circle { width: 40px; height: 40px; border-radius: 50%; background: var(--surface); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; color: #FFF; flex-shrink: 0; }
+    .icon-circle:hover { border-color: var(--neon-cyan); color: var(--neon-cyan); }
+    .sess-title { font-family: 'Space Grotesk',sans-serif; font-size: 1.2rem; font-weight: 700; color: #FFF; line-height: 1.2; }
+    .sess-step-label { font-size: 0.77rem; font-weight: 700; color: var(--neon-cyan); }
+    .step-progress-bar { width: 100%; height: 4px; background: var(--surface-2); border-radius: 99px; overflow: hidden; margin-bottom: 14px; }
+    .step-progress-fill { height: 100%; background: linear-gradient(90deg,#FFF,var(--neon-cyan)); border-radius: 99px; transition: width 0.35s ease; }
+
+    .arm-pose-card { display: flex; align-items: center; gap: 14px; background: linear-gradient(135deg,#12161E 0%,#0C0F14 100%); border: 1px solid var(--border); border-left: 3px solid var(--neon-cyan); border-radius: var(--r-md); padding: 11px 14px; margin-bottom: 12px; }
+    .arm-pose-icon { width: 54px; height: 54px; border-radius: 12px; background: #07090D; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .arm-pose-kicker { font-size: 0.63rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--neon-cyan); }
+    .arm-pose-title { font-size: 0.9rem; font-weight: 700; color: #FFF; margin-top: 1px; }
+    .arm-pose-desc { font-size: 0.77rem; color: var(--text-muted); margin-top: 2px; }
+
+    .prep-panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); margin-bottom: 14px; overflow: hidden; }
+    .prep-head { width: 100%; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 0.83rem; font-weight: 700; color: #FFF; }
+    .prep-head-left { display: flex; align-items: center; gap: 8px; }
+    .prep-head svg { transition: transform 0.25s ease; color: var(--text-muted); }
+    .prep-head.open svg { transform: rotate(180deg); color: var(--neon-cyan); }
+    .prep-body { display: none; padding: 0 16px 16px; grid-template-columns: 1fr; gap: 10px; }
+    .prep-body.open { display: grid; }
+    @media (min-width: 720px) { .prep-body.open { grid-template-columns: repeat(2,1fr); } }
+    .prep-chip { background: var(--bg-elev); border: 1px solid var(--border-soft); border-radius: var(--r-sm); padding: 11px 13px; font-size: 0.8rem; color: var(--text-muted); }
+    .prep-chip strong { display: block; font-size: 0.67rem; text-transform: uppercase; letter-spacing: 0.08em; color: #FFF; margin-bottom: 3px; }
+    .prep-chip.cyan strong { color: var(--neon-cyan); }
+    .prep-chip.warn { background: var(--neon-red-soft); border-color: rgba(255,42,75,0.34); }
+    .prep-chip.warn strong { color: #FF7A90; }
+
+    .mobile-visual-switch { display: flex; justify-content: center; margin-bottom: 12px; }
+    @media (min-width: 860px) { .mobile-visual-switch { display: none; } }
+    .visual-stage { display: grid; grid-template-columns: 1fr; gap: 14px; margin-bottom: 14px; }
+    @media (min-width: 860px) { .visual-stage { grid-template-columns: 1fr 1fr; } }
+    .visual-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 13px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 9px; }
+    @media (max-width: 859px) { .visual-card.mobile-hidden { display: none; } }
+    .visual-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 2px; }
+    .visual-tag { font-family: 'Space Grotesk',sans-serif; font-size: 0.82rem; font-weight: 700; color: #FFF; }
+    .visual-hint { font-size: 0.71rem; color: var(--text-dim); }
+
+    .anatomy-canvas { position: relative; width: 100%; aspect-ratio: 360/320; max-height: 380px; background: radial-gradient(circle at 50% 42%,#181D27 0%,#07080B 100%); border: 1px solid var(--border-soft); border-radius: var(--r-md); overflow: hidden; }
+    .anatomy-canvas svg { width: 100%; height: 100%; display: block; }
+    .anat-micro-label { font-size: 8.5px; font-weight: 700; fill: rgba(245,247,250,0.62); letter-spacing: 0.05em; text-transform: uppercase; pointer-events: none; }
+    .anat-danger-label { font-size: 7.5px; font-weight: 800; fill: #FF8AA0; letter-spacing: 0.07em; text-transform: uppercase; pointer-events: none; }
+
+    .stage-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 8px 11px; background: var(--bg-elev); border: 1px solid var(--border-soft); border-radius: 10px; font-size: 0.71rem; color: var(--text-muted); }
+    .leg-item { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+    .leg-swatch { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+    .leg-swatch.cyan { background: var(--neon-cyan); box-shadow: 0 0 9px var(--neon-cyan); }
+    .leg-swatch.lime { background: var(--neon-lime); box-shadow: 0 0 9px var(--neon-lime); }
+    .leg-swatch.red { background: var(--neon-red); box-shadow: 0 0 9px var(--neon-red); }
+    .trp-chips-bar { display: flex; flex-wrap: wrap; gap: 6px; }
+    .trp-chip-btn { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: var(--r-pill); background: var(--neon-lime-soft); border: 1px solid rgba(57,255,136,0.34); font-size: 0.72rem; font-weight: 600; color: #D8FFE7; }
+    .trp-chip-num { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%; background: var(--neon-lime); color: #04130A; font-size: 0.65rem; font-weight: 800; }
+
+    .canvas-tooltip { position: absolute; top: 10px; left: 10px; right: 10px; background: rgba(8,10,14,0.96); border: 1px solid var(--neon-lime); color: #FFF; font-size: 0.77rem; font-weight: 600; padding: 9px 12px; border-radius: 10px; display: none; align-items: center; justify-content: space-between; gap: 8px; z-index: 10; box-shadow: 0 12px 28px rgba(0,0,0,0.72); }
+    .canvas-tooltip.warn { border-color: var(--neon-red); }
+    .canvas-tooltip.show { display: flex; }
+    .overlay-controls { position: absolute; bottom: 10px; left: 10px; right: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; pointer-events: none; }
+    .overlay-controls > * { pointer-events: auto; }
+    .ctrl-chip { background: rgba(8,10,14,0.9); border: 1px solid var(--border); border-radius: var(--r-pill); padding: 6px 11px; font-size: 0.72rem; font-weight: 700; color: #FFF; }
+    .speed-pills { display: inline-flex; background: rgba(8,10,14,0.9); border: 1px solid var(--border); border-radius: var(--r-pill); padding: 2px; }
+    .sp-btn { padding: 4px 8px; border-radius: var(--r-pill); font-size: 0.7rem; font-weight: 700; color: var(--text-muted); }
+    .sp-btn.active { background: var(--neon-cyan); color: #040B0F; }
+    @keyframes trpPulse { 0%,100% { r: 10; opacity: 0.55; } 50% { r: 16; opacity: 0.12; } }
+    .trp-pin { cursor: pointer; }
+    .trp-halo { animation: trpPulse 2.1s infinite ease-in-out; }
+
+    .hand3d-wrap { position: relative; width: 100%; aspect-ratio: 360/320; max-height: 380px; background: radial-gradient(circle at 50% 42%,#1C212C 0%,#0B0D12 68%,#06070A 100%); border: 1px solid var(--border-soft); border-radius: var(--r-md); overflow: hidden; touch-action: none; }
+    #hand3d-canvas { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+    #hand3d-canvas:active { cursor: grabbing; }
+    .hand3d-badge { position: absolute; top: 10px; left: 10px; background: rgba(8,10,14,0.92); border: 1px solid rgba(0,229,255,0.44); border-radius: 12px; padding: 7px 11px; pointer-events: none; max-width: calc(100% - 62px); box-shadow: 0 8px 22px rgba(0,0,0,0.55); }
+    .hand3d-badge-kicker { font-size: 0.6rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; color: var(--neon-cyan); display: flex; align-items: center; gap: 5px; }
+    .hand3d-badge-title { font-size: 0.82rem; font-weight: 800; color: #FFF; line-height: 1.2; margin-top: 2px; }
+    .hand3d-badge-sub { font-size: 0.69rem; color: var(--text-muted); line-height: 1.25; margin-top: 2px; }
+    .hand3d-play-btn { position: absolute; top: 10px; right: 10px; width: 34px; height: 34px; border-radius: 50%; background: rgba(8,10,14,0.9); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; color: var(--neon-cyan); }
+    .cam-presets { position: absolute; bottom: 10px; left: 8px; right: 8px; display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; }
+    .cam-btn { background: rgba(8,10,14,0.9); border: 1px solid var(--border); border-radius: var(--r-pill); padding: 5px 10px; font-size: 0.69rem; font-weight: 700; color: var(--text-muted); }
+    .cam-btn:hover, .cam-btn.active { background: var(--neon-cyan); border-color: var(--neon-cyan); color: #040B0F; font-weight: 800; }
+    .offline-fallback { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; color: var(--text-muted); font-size: 0.82rem; }
+
+    .action-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 18px; box-shadow: var(--shadow); }
+    .action-title { font-family: 'Space Grotesk',sans-serif; font-size: 1.14rem; font-weight: 700; color: #FFF; margin-bottom: 6px; }
+    .action-cue { font-size: 0.92rem; color: var(--text-muted); line-height: 1.55; margin-bottom: 14px; }
+    .micro-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; padding: 12px 0; border-top: 1px solid var(--border-soft); border-bottom: 1px solid var(--border-soft); margin-bottom: 12px; }
+    .micro-item { display: flex; flex-direction: column; gap: 3px; }
+    .micro-lbl { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700; color: var(--text-dim); }
+    .micro-val { font-size: 0.84rem; font-weight: 700; color: #FFF; }
+    .dots { display: inline-flex; gap: 4px; align-items: center; height: 20px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--surface-2); border: 1px solid var(--border); }
+    .dot.on { background: var(--neon-cyan); border-color: var(--neon-cyan); box-shadow: 0 0 9px rgba(0,229,255,0.7); }
+    .detail-grid { display: grid; grid-template-columns: 1fr; gap: 9px; }
+    @media (min-width: 720px) { .detail-grid { grid-template-columns: repeat(2,1fr); } }
+
+    .section-head { margin-bottom: 16px; }
+    .section-title { font-family: 'Space Grotesk',sans-serif; font-size: 1.35rem; font-weight: 700; color: #FFF; }
+    .section-desc { font-size: 0.84rem; color: var(--text-muted); margin-top: 4px; }
+    .ref-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 760px) { .ref-grid { grid-template-columns: repeat(2,1fr); } }
+    .ref-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+    .ref-card.accent { border-color: rgba(0,229,255,0.28); }
+    .ref-card.danger { background: linear-gradient(145deg,rgba(255,42,75,0.11),var(--surface)); border-color: rgba(255,42,75,0.36); }
+    .ref-badge { display: inline-block; align-self: flex-start; font-size: 0.67rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; padding: 3px 9px; border-radius: var(--r-pill); background: rgba(255,255,255,0.08); color: var(--text-muted); }
+    .ref-card.accent .ref-badge { background: var(--neon-cyan-soft); color: var(--neon-cyan); }
+    .ref-card.danger .ref-badge { background: var(--neon-red-soft); color: #FF7A90; }
+    .ref-card h3 { font-family: 'Space Grotesk',sans-serif; font-size: 0.98rem; font-weight: 700; color: #FFF; }
+    .ref-card p, .ref-card ul { font-size: 0.82rem; color: var(--text-muted); line-height: 1.55; }
+    .ref-card ul { padding-left: 16px; display: flex; flex-direction: column; gap: 5px; }
+
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 80; background: rgba(5,6,8,0.94); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-top: 1px solid var(--border); padding: 8px 10px calc(8px + var(--safe-bottom)); }
+    .bottom-nav-inner { max-width: 640px; margin: 0 auto; display: grid; grid-template-columns: repeat(4,1fr); gap: 6px; }
+    .nav-tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 6px 4px; border-radius: 12px; color: var(--text-dim); font-size: 0.7rem; font-weight: 600; }
+    .nav-tab svg { width: 20px; height: 20px; }
+    .nav-tab.active { color: #FFF; background: rgba(255,255,255,0.08); }
+    .nav-tab.caution.active { color: #FF7A90; background: var(--neon-red-soft); }
+
+    .handsfree-dock { position: fixed; bottom: 0; left: 0; right: 0; z-index: 90; background: rgba(5,6,8,0.96); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-top: 1px solid var(--border-strong); padding: 10px 14px calc(10px + var(--safe-bottom)); display: none; }
+    .handsfree-dock.visible { display: block; }
+    .dock-inner { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; }
+    .dock-main { display: grid; grid-template-columns: 52px 1fr 52px; gap: 10px; align-items: center; }
+    .dock-nav-btn { height: 46px; border-radius: var(--r-md); background: var(--surface); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; color: #FFF; }
+    .dock-nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+    .dock-timer-pill { height: 46px; border-radius: var(--r-pill); background: #F5F7FA; color: #060709; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 1rem; font-weight: 800; font-variant-numeric: tabular-nums; box-shadow: 0 6px 22px rgba(255,255,255,0.16); }
+    .dock-timer-pill.running { background: var(--neon-cyan); color: #040B0F; box-shadow: 0 6px 24px rgba(0,229,255,0.42); }
+    .dock-utils { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px; }
+    .util-btn { font-size: 0.71rem; font-weight: 600; color: var(--text-dim); padding: 3px 9px; border-radius: 6px; }
+    .util-btn.on { color: var(--neon-cyan); background: var(--neon-cyan-soft); }
+  </style>
+</head>
+<body>
+
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 64 64" fill="none">
+            <circle cx="32" cy="32" r="22" stroke="#F5F7FA" stroke-width="2.2"/>
+            <line x1="32" y1="10" x2="32" y2="54" stroke="#616A78" stroke-width="1.5"/>
+            <path d="M16 37 A16 16 0 0 1 48 37" stroke="#00E5FF" stroke-width="2.4" stroke-linecap="round"/>
+            <circle cx="32" cy="22" r="3.8" fill="#FF2A4B"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">ORIENT M</div>
+          <div class="brand-sub">Nordic Bodywork &amp; Recovery</div>
+        </div>
+      </div>
+      <div class="header-badge"><span class="pulse-dot"></span><span id="header-mode-text">Klasyczny</span></div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="tab-atlas">
+      <div class="control-strip">
+        <div class="mode-scroll" id="intensity-bar">
+          <button class="seg-btn" data-mode="relaks" type="button">Lekki relaks</button>
+          <button class="seg-btn active" data-mode="klasyczny" type="button">Klasyczny</button>
+          <button class="seg-btn" data-mode="sportowy" type="button">Sportowy</button>
+          <button class="seg-btn" data-mode="gleboki" type="button">Głęboki / Terapeutyczny</button>
+        </div>
+        <div class="mode-scroll" id="home-view-bar">
+          <button class="seg-btn accent active" data-view="map" type="button">Mapa anatomiczna</button>
+          <button class="seg-btn accent" data-view="list" type="button">Lista (9 partii)</button>
+        </div>
+      </div>
+
+      <div class="mode-banner">
+        <span><strong id="mode-banner-title">Klasyczny:</strong> <span id="mode-banner-desc">Zbalansowany nacisk, podręcznikowa sekwencja 5 technik i praca dosercowa.</span></span>
+      </div>
+
+      <div id="home-map-panel" class="map-card">
+        <div class="map-top">
+          <div>
+            <div class="map-title">Model anatomiczny ciała</div>
+            <div class="map-sub">Wybierz strefę mięśniową, aby uruchomić protokół</div>
+          </div>
+          <div class="mode-scroll" id="side-toggle">
+            <button class="seg-btn active" data-side="back" type="button">Tył</button>
+            <button class="seg-btn" data-side="front" type="button">Przód</button>
+          </div>
+        </div>
+
+        <div class="map-stage">
+          <div class="body-svg-wrap">
+            <svg id="svg-body-back" class="body-svg" viewBox="0 0 340 600" xmlns="http://www.w3.org/2000/svg">
+              <defs><linearGradient id="bodySilGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#252A36"/><stop offset="100%" stop-color="#11141A"/></linearGradient></defs>
+              <path class="body-skin" d="M170 16 C188 16 196 30 194 49 C192 64 184 74 170 74 C156 74 148 64 146 49 C144 30 152 16 170 16 Z"/>
+              <path class="muscle-line" d="M156 58 Q170 65 184 58"/>
+              <path class="body-zone" data-part="neck" d="M155 72 C154 84 140 94 114 102 C100 107 93 118 96 130 L170 144 L244 130 C247 118 240 107 226 102 C200 94 186 84 185 72 Z"/>
+              <path class="muscle-fiber" d="M161 82 Q142 106 110 118 M179 82 Q198 106 230 118 M158 92 Q138 118 104 126 M182 92 Q202 118 236 126"/>
+              <path class="body-zone" data-part="back" d="M104 132 L170 144 L236 132 C234 166 220 202 214 252 L170 264 L126 252 C120 202 106 166 104 132 Z"/>
+              <path class="muscle-line" d="M130 145 C120 165 126 192 148 200 C158 184 156 156 144 145 M128 162 L154 156 M210 145 C220 165 214 192 192 200 C182 184 184 156 196 145 M212 162 L186 156"/>
+              <path class="muscle-fiber" d="M116 172 Q138 202 162 228 M224 172 Q202 202 178 228 M156 152 L156 254 M184 152 L184 254"/>
+              <g>
+                <rect x="167" y="76" width="6" height="5" rx="2" class="spine-bone"/><rect x="167" y="84" width="6" height="5" rx="2" class="spine-bone"/><rect x="167" y="92" width="6" height="5" rx="2" class="spine-bone"/>
+                <rect x="166.5" y="102" width="7" height="6" rx="2" class="spine-bone"/><rect x="166.5" y="111" width="7" height="6" rx="2" class="spine-bone"/><rect x="166.5" y="120" width="7" height="6" rx="2" class="spine-bone"/>
+                <rect x="166.5" y="130" width="7" height="6" rx="2" class="spine-bone"/><rect x="166.5" y="140" width="7" height="6" rx="2" class="spine-bone"/><rect x="166.5" y="150" width="7" height="6" rx="2" class="spine-bone"/>
+                <rect x="166.5" y="160" width="7" height="6" rx="2" class="spine-bone"/><rect x="166.5" y="170" width="7" height="6" rx="2" class="spine-bone"/><rect x="166.5" y="180" width="7" height="6" rx="2" class="spine-bone"/>
+                <rect x="166" y="191" width="8" height="7" rx="2.5" class="spine-bone"/><rect x="166" y="202" width="8" height="7" rx="2.5" class="spine-bone"/><rect x="166" y="213" width="8" height="7" rx="2.5" class="spine-bone"/>
+                <rect x="165.5" y="224" width="9" height="7.5" rx="2.5" class="spine-bone"/><rect x="165.5" y="235" width="9" height="7.5" rx="2.5" class="spine-bone"/>
+                <path d="M161 247 L179 247 L174 268 L166 268 Z" class="spine-bone"/>
+              </g>
+              <path class="body-zone" data-part="arms" d="M100 116 C86 124 80 148 76 176 L62 254 C58 274 52 296 58 306 C65 314 75 298 80 274 L94 206 L104 156 Z"/>
+              <path class="body-zone" data-part="arms" d="M240 116 C254 124 260 148 264 176 L278 254 C282 274 288 296 282 306 C275 314 265 298 260 274 L246 206 L236 156 Z"/>
+              <path class="body-zone" data-part="glutes" d="M124 254 L170 266 L216 254 C228 276 230 310 218 334 C204 344 184 342 170 330 C156 342 136 344 122 334 C110 310 112 276 124 254 Z"/>
+              <path class="muscle-line" d="M170 268 L170 330 M126 288 Q148 302 166 296 M214 288 Q192 302 174 296"/>
+              <path class="body-zone" data-part="hamstrings" d="M122 336 C138 346 156 344 166 334 L162 426 L130 426 C120 392 118 362 122 336 Z"/>
+              <path class="body-zone" data-part="hamstrings" d="M218 336 C202 346 184 344 174 334 L178 426 L210 426 C220 392 222 362 218 336 Z"/>
+              <path class="body-zone" data-part="calves" d="M130 434 L162 434 C166 468 160 508 154 540 L138 540 C128 508 122 468 130 434 Z"/>
+              <path class="body-zone" data-part="calves" d="M178 434 L210 434 C218 468 212 508 202 540 L186 540 C180 508 174 468 178 434 Z"/>
+              <path class="body-zone" data-part="feet" d="M138 544 L154 544 L158 580 C148 588 136 588 130 578 Z"/>
+              <path class="body-zone" data-part="feet" d="M186 544 L202 544 L210 578 C204 588 192 588 182 580 Z"/>
+              <circle cx="218" cy="108" r="2.6" class="ptr-dot"/><line x1="218" y1="108" x2="262" y2="92" class="ptr-line"/><text x="266" y="95" class="ptr-label" data-part="neck">Kark i barki</text>
+              <circle cx="220" cy="190" r="2.6" class="ptr-dot"/><line x1="220" y1="190" x2="262" y2="190" class="ptr-line"/><text x="266" y="193" class="ptr-label" data-part="back">Plecy / lędźwie</text>
+              <circle cx="72" cy="222" r="2.6" class="ptr-dot"/><line x1="72" y1="222" x2="48" y2="222" class="ptr-line"/><text x="4" y="225" class="ptr-label" data-part="arms">Ręce</text>
+              <circle cx="220" cy="296" r="2.6" class="ptr-dot"/><line x1="220" y1="296" x2="262" y2="296" class="ptr-line"/><text x="266" y="299" class="ptr-label" data-part="glutes">Pośladki</text>
+              <circle cx="212" cy="384" r="2.6" class="ptr-dot"/><line x1="212" y1="384" x2="262" y2="384" class="ptr-line"/><text x="266" y="387" class="ptr-label" data-part="hamstrings">Tył uda</text>
+              <circle cx="206" cy="482" r="2.6" class="ptr-dot"/><line x1="206" y1="482" x2="262" y2="482" class="ptr-line"/><text x="266" y="485" class="ptr-label" data-part="calves">Łydki</text>
+              <circle cx="204" cy="566" r="2.6" class="ptr-dot"/><line x1="204" y1="566" x2="262" y2="566" class="ptr-line"/><text x="266" y="569" class="ptr-label" data-part="feet">Stopy</text>
+            </svg>
+
+            <svg id="svg-body-front" class="body-svg" style="display:none;" viewBox="0 0 340 600" xmlns="http://www.w3.org/2000/svg">
+              <defs><linearGradient id="bodySilGradFront" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#252A36"/><stop offset="100%" stop-color="#11141A"/></linearGradient></defs>
+              <path class="body-skin" d="M170 16 C188 16 196 30 194 49 C192 64 184 74 170 74 C156 74 148 64 146 49 C144 30 152 16 170 16 Z"/>
+              <path class="body-zone" data-part="neck" d="M155 72 C154 84 140 94 114 102 L226 102 C200 94 186 84 185 72 Z"/>
+              <path class="body-zone" data-part="chest" d="M104 104 L236 104 C236 138 228 168 216 184 L124 184 C112 168 104 138 104 104 Z"/>
+              <path class="muscle-line" d="M170 112 L170 180 M120 162 Q144 174 166 164 M220 162 Q196 174 174 164 M120 114 Q170 124 220 114"/>
+              <path class="body-skin" d="M124 186 L216 186 L220 278 L170 302 L120 278 Z"/>
+              <path class="muscle-line" d="M170 192 L170 288 M146 212 L194 212 M146 238 L194 238 M150 264 L190 264"/>
+              <path class="body-zone" data-part="arms" d="M100 116 C86 124 80 148 76 176 L62 254 C58 274 52 296 58 306 C65 314 75 298 80 274 L94 206 L104 156 Z"/>
+              <path class="body-zone" data-part="arms" d="M240 116 C254 124 260 148 264 176 L278 254 C282 274 288 296 282 306 C275 314 265 298 260 274 L246 206 L236 156 Z"/>
+              <path class="body-zone" data-part="quads" d="M120 282 L166 304 L162 426 L130 426 C116 378 114 328 120 282 Z"/>
+              <path class="body-zone" data-part="quads" d="M220 282 L174 304 L178 426 L210 426 C224 378 226 328 220 282 Z"/>
+              <ellipse cx="146" cy="430" rx="10" ry="7" class="body-skin"/><ellipse cx="194" cy="430" rx="10" ry="7" class="body-skin"/>
+              <path class="body-zone" data-part="calves" d="M130 440 L162 440 C164 474 158 510 154 540 L138 540 C130 510 126 474 130 440 Z"/>
+              <path class="body-zone" data-part="calves" d="M178 440 L210 440 C214 474 210 510 202 540 L186 540 C182 510 176 474 178 440 Z"/>
+              <path class="body-zone" data-part="feet" d="M138 544 L154 544 L158 580 C148 588 136 588 130 578 Z"/>
+              <path class="body-zone" data-part="feet" d="M186 544 L202 544 L210 578 C204 588 192 588 182 580 Z"/>
+              <circle cx="222" cy="144" r="2.5" class="ptr-dot"/><line x1="222" y1="144" x2="262" y2="144" class="ptr-line"/><text x="266" y="147" class="ptr-label" data-part="chest">Klatka</text>
+              <circle cx="72" cy="222" r="2.5" class="ptr-dot"/><line x1="72" y1="222" x2="48" y2="222" class="ptr-line"/><text x="4" y="225" class="ptr-label" data-part="arms">Ręce</text>
+              <circle cx="216" cy="356" r="2.5" class="ptr-dot"/><line x1="216" y1="356" x2="262" y2="356" class="ptr-line"/><text x="266" y="359" class="ptr-label" data-part="quads">Przód uda</text>
+              <circle cx="204" cy="566" r="2.5" class="ptr-dot"/><line x1="204" y1="566" x2="262" y2="566" class="ptr-line"/><text x="266" y="569" class="ptr-label" data-part="feet">Stopy</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div id="home-list-panel" class="parts-grid" style="display:none;"></div>
+    </section>
+
+    <section id="tab-techniques" style="display:none;">
+      <div class="section-head"><h2 class="section-title">Encyklopedia Technik Masażu</h2><p class="section-desc">Książkowa metodyka masażu klasycznego, sportowego, powięziowego (MFR) i punktów spustowych Travell &amp; Simonsa.</p></div>
+      <div class="ref-grid">
+        <article class="ref-card accent"><span class="ref-badge">Etap 1 i 5 • Start i koniec</span><h3>Głaskanie (Effleurage)</h3><p>Płynny, równomierny ruch całymi dłońmi prowadzony dosercowo ku węzłom chłonnym. Ociepla tkankę, rozprowadza olejek i wycisza układ nerwowy.</p></article>
+        <article class="ref-card accent"><span class="ref-badge">Etap 2 • Rozgrzewka</span><h3>Rozcieranie (Friction)</h3><p>Okrężne lub spiralne ruchy opuszkami, kciukami lub nasadą dłoni, przesuwające skórę razem z tkanką podskórną. Zwiększa przekrwienie i uelastycznia zrosty.</p></article>
+        <article class="ref-card accent"><span class="ref-badge">Etap 3 • Główna faza</span><h3>Ugniatanie (Petrissage)</h3><p>Chwytanie, unoszenie i naprzemienne przetaczanie brzuśca mięśnia. Usuwa metabolity powysiłkowe i poprawia elastyczność włókien.</p></article>
+        <article class="ref-card"><span class="ref-badge">Terapia Głęboka • MFR</span><h3>Rozluźnianie powięziowe</h3><p>Bardzo powolny przesuw przedramieniem lub kostkami bez nadmiaru olejku (~1–2 cm/s). Na oporze zwolnij i poczekaj na efekt roztopienia powięzi.</p></article>
+        <article class="ref-card"><span class="ref-badge">Travell &amp; Simons • TrP</span><h3>Kompresja punktów spustowych</h3><p>Statyczny ucisk wzmocnionym kciukiem na bolesny guzek (max 6–7/10 bólu) przez 20–40 s przy spokojnym wydechu osoby masowanej.</p></article>
+        <article class="ref-card"><span class="ref-badge">Sportowy &amp; Relaks</span><h3>Wstrząsanie i wibracja</h3><p>Delikatne, rytmiczne poruszanie rozluźnionym mięśniem (łydka, udo). Natychmiast resetuje wrzeciona mięśniowe i obniża tonus po treningu.</p></article>
+      </div>
+    </section>
+
+    <section id="tab-ergo" style="display:none;">
+      <div class="section-head"><h2 class="section-title">Ergonomia i Przygotowanie</h2><p class="section-desc">Jak masować skutecznie bez przeciążania własnych pleców, nadgarstków i kciuków.</p></div>
+      <div class="ref-grid">
+        <article class="ref-card accent"><span class="ref-badge">Biomechanika #1</span><h3>Pracuj ciężarem ciała</h3><p>Stań w szerokim wykroku (pozycja szermierza), ugnij przednie kolano i przenoś ciężar z tylnej nogi na przednią przy niemal prostych łokciach.</p></article>
+        <article class="ref-card accent"><span class="ref-badge">Ochrona dłoni</span><h3>Prosty nadgarstek i kciuk</h3><p>Unikaj przeprostu kciuka i mocnego zginania nadgarstków. Dociążaj kciuk drugą dłonią lub używaj nasady dłoni, kostek albo miękkiego przedramienia.</p></article>
+        <article class="ref-card"><span class="ref-badge">Pozycja pacjenta</span><h3>Wałek i ułożenie rąk</h3><ul><li><strong>Na brzuchu:</strong> wałek pod kostki; ręce wzdłuż ciała (relaks barków) lub pod czołem (rozsuwa łopatki).</li><li><strong>Na plecach:</strong> wałek pod kolana (odciąża lędźwie i rozluźnia czworogłowe).</li></ul></article>
+        <article class="ref-card"><span class="ref-badge">Komunikacja</span><h3>Skala „Dobrego Bólu” (max 6–7/10)</h3><p>Osoba masowana musi swobodnie oddychać. Jeśli wstrzymuje oddech lub się napina — zmniejsz nacisk o 20%. Zadbaj o ciepłe dłonie i pokój ok. 23–24°C.</p></article>
+      </div>
+    </section>
+
+    <section id="tab-bhp" style="display:none;">
+      <div class="section-head"><h2 class="section-title" style="color:var(--neon-red);">Bezpieczeństwo i Przeciwwskazania (BHP)</h2><p class="section-desc">Kliniczna lista sytuacji, w których masaż jest zakazany lub wymaga ostrożności.</p></div>
+      <div class="ref-grid">
+        <article class="ref-card danger"><span class="ref-badge">Zakaz bezwzględny</span><h3>Kiedy NIE wolno masować</h3><ul><li>Gorączka, infekcje wirusowe/bakteryjne, stany zapalne.</li><li>Podejrzenie zakrzepicy (jednostronny obrzęk, ból, zaczerwienienie i ciepło łydki!).</li><li>Świeże urazy, naderwania mięśni, krwiaki (pierwsze 48–72h).</li><li>Rany otwarte, choroby zakaźne skóry, aktywne nowotwory bez zgody lekarza.</li></ul></article>
+        <article class="ref-card danger"><span class="ref-badge">Strefy zakazane (czerwone)</span><h3>Miejsca do omijania</h3><ul><li><strong>Wyrostki kolczyste kręgosłupa</strong> — pracuj zawsze po bokach na mięśniach.</li><li><strong>Okolica nerek</strong> — zakaz oklepywania i głębokiego ucisku.</li><li><strong>Dół podkolanowy, łokciowy, pachowy, pachwina i przód szyi</strong> — tętnice, nerwy i węzły chłonne.</li></ul></article>
+        <article class="ref-card accent"><span class="ref-badge">Ostrożność</span><h3>Żylaki, ciąża i nadciśnienie</h3><p>Nigdy nie masuj nad żylakami. W ciąży unikaj I trymestru, w II i III masuj łagodnie na boku. Przy nieleczonym nadciśnieniu zrezygnuj z głębokich technik.</p></article>
+        <article class="ref-card"><span class="ref-badge">Drenaż</span><h3>Kierunek dosercowy</h3><p>Główny nacisk prowadź zawsze w stronę najbliższych węzłów chłonnych (stopy → łydki → kolano → pachwina; ręce → łokieć → pacha; plecy → pachy). Powrót jest lekki.</p></article>
+      </div>
+    </section>
+
+    <section id="view-session" style="display:none;">
+      <div class="session-header">
+        <div class="session-back-group">
+          <button id="btn-back" class="icon-circle" type="button" aria-label="Powrót"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+          <div><h1 id="sess-part-title" class="sess-title">Plecy i lędźwie</h1><div id="sess-step-count" class="sess-step-label">Krok 1 / 5 • Klasyczny</div></div>
+        </div>
+      </div>
+      <div class="step-progress-bar"><div id="sess-progress-fill" class="step-progress-fill" style="width:20%;"></div></div>
+
+      <div class="arm-pose-card">
+        <div id="arm-pose-icon" class="arm-pose-icon" aria-hidden="true"></div>
+        <div>
+          <div class="arm-pose-kicker">Ułożenie rąk osoby masowanej</div>
+          <div id="arm-pose-title" class="arm-pose-title">Ręce wzdłuż ciała (dłonie do góry)</div>
+          <div id="arm-pose-desc" class="arm-pose-desc">Rozluźnia obręcz barkową i opuszcza łopatki.</div>
+        </div>
+      </div>
+
+      <div class="prep-panel">
+        <button id="prep-toggle" class="prep-head" type="button">
+          <span class="prep-head-left"><span class="pulse-dot"></span><span>Przygotowanie ergonomiczne &amp; Anatomia partii</span></span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div id="prep-body" class="prep-body">
+          <div class="prep-chip cyan"><strong>Ułożenie i podparcie (wałek)</strong><span id="prep-pos"></span></div>
+          <div class="prep-chip"><strong>Anatomia i kluczowe mięśnie</strong><span id="prep-anat"></span></div>
+          <div class="prep-chip"><strong>Kierunek fizjologiczny &amp; olejek</strong><span id="prep-lymph"></span></div>
+          <div class="prep-chip warn"><strong>Czego unikać w tej partii</strong><span id="prep-caution"></span></div>
+        </div>
+      </div>
+
+      <div class="mobile-visual-switch">
+        <div class="mode-scroll" id="mobile-vis-bar">
+          <button class="seg-btn accent active" data-vis="body" type="button">Mapa ruchu (Anatomia)</button>
+          <button class="seg-btn accent" data-vis="hand" type="button">Dłoń 3D (Obrót 360°)</button>
+        </div>
+      </div>
+
+      <div class="visual-stage">
+        <div id="card-vis-body" class="visual-card">
+          <div class="visual-card-top"><span class="visual-tag">Anatomia i tor ruchu</span><span class="visual-hint">Kliknij punkt 1–3 lub czerwoną strefę</span></div>
+          <div class="anatomy-canvas">
+            <div id="canvas-tooltip" class="canvas-tooltip"><span id="tooltip-text"></span><button id="tooltip-close" type="button" style="color:var(--neon-cyan);font-weight:800;padding:0 4px;">✕</button></div>
+            <svg id="closeup-svg" viewBox="0 0 360 320" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="anatSkin" x1="0" y1="0" x2="0.85" y2="1"><stop offset="0%" stop-color="#2D3442"/><stop offset="52%" stop-color="#1C212C"/><stop offset="100%" stop-color="#10141C"/></linearGradient>
+                <linearGradient id="muscleBelly" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#434E63" stop-opacity="0.78"/><stop offset="100%" stop-color="#1A202B" stop-opacity="0.45"/></linearGradient>
+                <linearGradient id="boneIvory" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#9CA3AF"/><stop offset="50%" stop-color="#F3F4F6"/><stop offset="100%" stop-color="#9CA3AF"/></linearGradient>
+                <pattern id="cautionHatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#FF2A4B" stroke-width="1.6" stroke-opacity="0.68"/></pattern>
+                <filter id="neonGlow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="2.8" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+              </defs>
+              <g id="svg-layer-base"></g><g id="svg-layer-caution"></g><g id="svg-layer-lymph"></g><g id="svg-layer-guides"></g><g id="svg-layer-motion"></g><g id="svg-layer-pins"></g>
+            </svg>
+            <div class="overlay-controls">
+              <button id="btn-svg-play" class="ctrl-chip" type="button">❚❚ Pauza</button>
+              <div class="speed-pills" id="svg-speed-bar">
+                <button class="sp-btn" data-speed="0.5" type="button">0.5x</button>
+                <button class="sp-btn active" data-speed="1" type="button">1x</button>
+                <button class="sp-btn" data-speed="1.5" type="button">1.5x</button>
+              </div>
+            </div>
+          </div>
+          <div class="stage-legend">
+            <span class="leg-item"><span class="leg-swatch cyan"></span>Kierunek masażu</span>
+            <span class="leg-item"><span class="leg-swatch lime"></span>Punkty spustowe (1–3)</span>
+            <span class="leg-item"><span class="leg-swatch red"></span>Omijaj (zakaz nacisku)</span>
+          </div>
+          <div id="trp-chips-bar" class="trp-chips-bar"></div>
+        </div>
+
+        <div id="card-vis-hand" class="visual-card mobile-hidden">
+          <div class="visual-card-top"><span class="visual-tag">Ułożenie dłoni 3D (360°)</span><span class="visual-hint">Obracaj palcem lub myszką</span></div>
+          <div class="hand3d-wrap" id="hand3d-wrap">
+            <canvas id="hand3d-canvas"></canvas>
+            <div class="hand3d-badge">
+              <div class="hand3d-badge-kicker"><span class="leg-swatch cyan" style="width:7px;height:7px;"></span><span>TYM ELEMENTEM MASUJESZ</span></div>
+              <div id="h3d-name" class="hand3d-badge-title">Cała powierzchnia dłoniowa</div>
+              <div id="h3d-angle" class="hand3d-badge-sub">Płasko, rozluźniony nadgarstek</div>
+            </div>
+            <button id="btn-h3d-play" class="hand3d-play-btn" type="button" aria-label="Pauza/Start">❚❚</button>
+            <div class="cam-presets" id="cam-presets">
+              <button class="cam-btn" data-cam="reset" type="button">3/4</button>
+              <button class="cam-btn" data-cam="bottom" type="button">Od spodu</button>
+              <button class="cam-btn" data-cam="side" type="button">Bok</button>
+              <button class="cam-btn" data-cam="top" type="button">Z góry</button>
+              <button class="cam-btn active" data-cam="surface" type="button">Skóra</button>
+            </div>
+            <div id="h3d-fallback" class="offline-fallback"><strong style="color:var(--neon-cyan);">Podgląd dłoni 3D niedostępny</strong><p style="margin-top:6px;">Wymagana obsługa WebGL i załadowanie Three.js.</p></div>
+          </div>
+          <div class="stage-legend"><span class="leg-item"><span class="leg-swatch cyan"></span>Świecąca strefa = dokładny punkt styku dłoni ze skórą</span></div>
+        </div>
+      </div>
+
+      <div class="action-card">
+        <h2 id="step-title" class="action-title">1. Głaskanie wprowadzające</h2>
+        <p id="step-cue" class="action-cue"></p>
+        <div class="micro-row">
+          <div class="micro-item"><span class="micro-lbl">Część ręki</span><span id="m-hand" class="micro-val">Cała dłoń</span></div>
+          <div class="micro-item"><span class="micro-lbl">Nacisk</span><div id="m-pressure" class="dots"></div></div>
+          <div class="micro-item"><span class="micro-lbl">Tempo</span><span id="m-pace" class="micro-val">Umiarkowane</span></div>
+        </div>
+        <div class="detail-grid">
+          <div class="prep-chip"><strong>Pracujące mięśnie i cel</strong><span id="det-muscles"></span></div>
+          <div class="prep-chip cyan"><strong>Wskazówka mistrza</strong><span id="det-tip"></span></div>
+          <div class="prep-chip warn"><strong>Częsty błąd do uniknięcia</strong><span id="det-mistake"></span></div>
+          <div class="prep-chip"><strong>Ergonomia masażysty</strong><span id="det-ergo"></span></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="launch-bar" class="launch-bar">
+    <div><div id="launch-name" class="launch-name">Plecy i lędźwie</div><div id="launch-sub" class="launch-sub">5 kroków • Klasyczny</div></div>
+    <button id="btn-start-session" class="btn-launch" type="button">Rozpocznij →</button>
+  </div>
+
+  <nav id="bottom-nav" class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <button class="nav-tab active" data-tab="atlas" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.5"/><path d="M12 8v6m0 0l-3 7m3-7l3 7M7 10l5 1.5L17 10"/></svg><span>Atlas</span></button>
+      <button class="nav-tab" data-tab="techniques" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-4 0v4"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-5.9-2.3L3.3 16.9a2 2 0 0 1 2.8-2.8L8 16"/></svg><span>Techniki</span></button>
+      <button class="nav-tab" data-tab="ergo" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M5 8l7-5 7 5M5 16l7 5 7-5"/></svg><span>Ergonomia</span></button>
+      <button class="nav-tab caution" data-tab="bhp" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v4m0 4h.01"/></svg><span>BHP</span></button>
+    </div>
+  </nav>
+
+  <div id="handsfree-dock" class="handsfree-dock">
+    <div class="dock-inner">
+      <div class="dock-main">
+        <button id="dock-prev" class="dock-nav-btn" type="button" aria-label="Poprzedni krok"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+        <button id="dock-timer-btn" class="dock-timer-pill" type="button"><span id="dock-play-ico">▶</span><span id="dock-time">01:30</span></button>
+        <button id="dock-next" class="dock-nav-btn" type="button" aria-label="Następny krok"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg></button>
+      </div>
+      <div class="dock-utils">
+        <button id="util-auto" class="util-btn on" type="button">Auto-dalej</button>
+        <button id="util-voice" class="util-btn" type="button">Lektor PL</button>
+        <button id="util-gong" class="util-btn on" type="button">Gong</button>
+        <button id="util-wake" class="util-btn" type="button">Ekran aktywny</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NATYWNA BIBLIOTEKA SVG ANATOMII (WSZYSTKIE 9 PARTII) -->
+  <svg id="anat-templates" style="display:none;" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <g id="tpl-base-back">
+      <path d="M94 18 C134 11 226 11 266 18 L310 62 C318 86 306 124 290 152 L274 242 C276 266 286 288 280 306 L80 306 C74 288 84 266 86 242 L70 152 C54 124 42 86 50 62 Z" fill="url(#anatSkin)" stroke="#68738A" stroke-width="1.8"/>
+      <path d="M98 118 C82 152 84 200 100 242 C122 232 146 218 160 198 C158 164 146 132 124 114 Z" fill="url(#muscleBelly)" stroke="rgba(255,255,255,0.22)" stroke-width="1.1"/>
+      <path d="M262 118 C278 152 276 200 260 242 C238 232 214 218 200 198 C202 164 214 132 236 114 Z" fill="url(#muscleBelly)" stroke="rgba(255,255,255,0.22)" stroke-width="1.1"/>
+      <path d="M138 42 C134 110 132 192 136 276 L162 276 C164 192 162 110 160 42 Z" fill="rgba(90,104,128,0.4)" stroke="rgba(255,255,255,0.24)" stroke-width="1.1"/>
+      <path d="M222 42 C226 110 228 192 224 276 L198 276 C196 192 198 110 200 42 Z" fill="rgba(90,104,128,0.4)" stroke="rgba(255,255,255,0.24)" stroke-width="1.1"/>
+      <path d="M108 62 C94 88 100 132 128 150 C145 132 144 90 132 62 Z" fill="rgba(16,20,28,0.62)" stroke="rgba(255,255,255,0.36)" stroke-width="1.3"/>
+      <path d="M104 82 L140 72 M256 82 L220 72" stroke="rgba(255,255,255,0.5)" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M252 62 C266 88 260 132 232 150 C215 132 216 90 228 62 Z" fill="rgba(16,20,28,0.62)" stroke="rgba(255,255,255,0.36)" stroke-width="1.3"/>
+      <g>
+        <path d="M168 28 L192 28 L188 36 L172 36 Z" fill="url(#boneIvory)"/>
+        <rect x="171" y="40" width="18" height="9" rx="3" fill="url(#boneIvory)"/><rect x="171" y="53" width="18" height="9" rx="3" fill="url(#boneIvory)"/><rect x="171" y="66" width="18" height="9" rx="3" fill="url(#boneIvory)"/>
+        <rect x="171" y="79" width="18" height="9" rx="3" fill="url(#boneIvory)"/><rect x="171" y="92" width="18" height="9" rx="3" fill="url(#boneIvory)"/><rect x="171" y="105" width="18" height="9" rx="3" fill="url(#boneIvory)"/>
+        <rect x="171" y="118" width="18" height="9" rx="3" fill="url(#boneIvory)"/><rect x="171" y="131" width="18" height="9" rx="3" fill="url(#boneIvory)"/><rect x="171" y="144" width="18" height="9" rx="3" fill="url(#boneIvory)"/>
+        <rect x="170" y="158" width="20" height="10" rx="3.2" fill="url(#boneIvory)"/><rect x="169" y="173" width="22" height="11" rx="3.5" fill="url(#boneIvory)"/><rect x="168.5" y="189" width="23" height="11" rx="3.5" fill="url(#boneIvory)"/>
+        <rect x="168" y="205" width="24" height="11.5" rx="3.5" fill="url(#boneIvory)"/><rect x="168" y="221" width="24" height="11.5" rx="3.5" fill="url(#boneIvory)"/><rect x="168" y="237" width="24" height="11.5" rx="3.5" fill="url(#boneIvory)"/>
+        <path d="M180 30 L180 250" stroke="#080A0E" stroke-width="2.2" stroke-dasharray="3 10.5" stroke-linecap="round"/>
+        <path d="M161 254 L199 254 L190 294 Q180 302 170 294 Z" fill="url(#boneIvory)"/>
+      </g>
+      <text x="106" y="106" class="anat-micro-label">Łopatka</text><text x="218" y="106" class="anat-micro-label">Łopatka</text><text x="84" y="182" class="anat-micro-label">Najszerszy</text><text x="216" y="286" class="anat-micro-label">Lędźwie</text>
+    </g>
+    <g id="tpl-caution-back">
+      <rect x="166" y="24" width="28" height="276" rx="11" fill="url(#cautionHatch)" stroke="#FF2A4B" stroke-width="1.4" stroke-dasharray="4 3" data-caution="Wyrostki kolczyste kręgosłupa (Th1–L5 + kość krzyżowa) — ZAKAZ ucisku na kość! Pracuj po bokach."/>
+      <ellipse cx="122" cy="226" rx="22" ry="15" fill="url(#cautionHatch)" stroke="#FF2A4B" stroke-width="1.25" data-caution="Strefa nerki lewej — zakaz oklepywania i głębokiego ucisku."/>
+      <ellipse cx="238" cy="226" rx="22" ry="15" fill="url(#cautionHatch)" stroke="#FF2A4B" stroke-width="1.25" data-caution="Strefa nerki prawej — zakaz oklepywania i głębokiego ucisku."/>
+      <text x="108" y="229" class="anat-danger-label">NERKA</text><text x="224" y="229" class="anat-danger-label">NERKA</text>
+    </g>
+
+    <g id="tpl-base-neck">
+      <ellipse cx="180" cy="46" rx="42" ry="38" fill="url(#anatSkin)" stroke="#68738A" stroke-width="1.8"/>
+      <path d="M148 80 L144 128 C110 138 62 156 42 188 L48 298 L312 298 L318 188 C298 156 250 138 216 128 L212 80 Z" fill="url(#anatSkin)" stroke="#68738A" stroke-width="1.8"/>
+      <path d="M164 86 C150 124 114 148 56 184 L58 232 C108 216 144 202 168 186 Z" fill="url(#muscleBelly)" stroke="rgba(255,255,255,0.22)" stroke-width="1.1"/>
+      <path d="M196 86 C210 124 246 148 304 184 L302 232 C252 216 216 202 192 186 Z" fill="url(#muscleBelly)" stroke="rgba(255,255,255,0.22)" stroke-width="1.1"/>
+      <path d="M118 198 C104 232 112 272 142 288 C154 268 154 228 140 198 Z" fill="rgba(16,20,28,0.62)" stroke="rgba(255,255,255,0.34)" stroke-width="1.3"/>
+      <path d="M242 198 C256 232 248 272 218 288 C206 268 206 228 220 198 Z" fill="rgba(16,20,28,0.62)" stroke="rgba(255,255,255,0.34)" stroke-width="1.3"/>
+      <g>
+        <rect x="172" y="88" width="16" height="9" rx="3" fill="url(#boneIvory)"/><rect x="172" y="102" width="16" height="9" rx="3" fill="url(#boneIvory)"/><rect x="172" y="116" width="16" height="9" rx="3" fill="url(#boneIvory)"/>
+        <rect x="171" y="130" width="18" height="9.5" rx="3" fill="url(#boneIvory)"/><rect x="171" y="145" width="18" height="9.5" rx="3" fill="url(#boneIvory)"/><rect x="170" y="160" width="20" height="10" rx="3.2" fill="url(#boneIvory)"/>
+        <rect x="170" y="176" width="20" height="10" rx="3.2" fill="url(#boneIvory)"/><rect x="170" y="192" width="20" height="10" rx="3.2" fill="url(#boneIvory)"/><rect x="170" y="208" width="20" height="10" rx="3.2" fill="url(#boneIvory)"/>
+        <rect x="170" y="224" width="20" height="10" rx="3.2" fill="url(#boneIvory)"/><rect x="170" y="240" width="20" height="10" rx="3.2" fill="url(#boneIvory)"/><rect x="170" y="256" width="20" height="10" rx="3.2" fill="url(#boneIvory)"/><rect x="170" y="272" width="20" height="10" rx="3.2" fill="url(#boneIvory)"/>
+      </g>
+      <text x="155" y="54" class="anat-micro-label">Potylica</text><text x="64" y="176" class="anat-micro-label">Bark L</text><text x="260" y="176" class="anat-micro-label">Bark P</text>
+    </g>
+    <g id="tpl-caution-neck"><rect x="167" y="84" width="26" height="206" rx="10" fill="url(#cautionHatch)" stroke="#FF2A4B" stroke-width="1.4" stroke-dasharray="4 3" data-caution="Kręgosłup szyjny (C1–C7) — ZAKAZ ucisku na kręgi! Masuj mięśnie po bokach."/></g>
+
+    <g id="tpl-base-glutes">
+      <path d="M76 34 L284 34 L306 132 C312 198 286 254 252 276 C224 292 196 286 180 264 C164 286 136 292 108 276 C74 254 48 198 54 132 Z" fill="url(#anatSkin)" stroke="#68738A" stroke-width="1.8"/>
+      <path d="M84 96 C66 146 70 218 106 260 C138 276 164 268 176 248 L174 128 C148 106 114 88 84 96 Z" fill="url(#muscleBelly)" stroke="rgba(255,255,255,0.22)" stroke-width="1.1"/>
+      <path d="M276 96 C294 146 290 218 254 260 C222 276 196 268 184 248 L186 128 C212 106 246 88 276 96 Z" fill="url(#muscleBelly)" stroke="rgba(255,255,255,0.22)" stroke-width="1.1"/>
+      <path d="M158 58 L202 58 L190 132 L170 132 Z" fill="url(#boneIvory)" opacity="0.88"/>
+      <path d="M180 132 L180 264 M78 134 Q128 164 174 152 M282 134 Q232 164 186 152" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1.3"/>
+      <text x="82" y="132" class="anat-micro-label">Pośl. średni</text><text x="218" y="198" class="anat-micro-label">Pośl. wielki</text>
+    </g>
+    <g id="tpl-caution-glutes">
+      <path d="M156 54 L204 54 L192 136 L168 136 Z" fill="url(#cautionHatch)" stroke="#FF2A4B" stroke-width="1.3" data-caution="Kość krzyżowa — omijaj ostry nacisk na kość."/>
+      <circle cx="142" cy="236" r="14" fill="url(#cautionHatch)" stroke="#FF2A4B" stroke-width="1.25" data-caution="Guz kulszowy i nerw kulszowy — uważaj na mrowienie w nodze!"/>
+      <circle cx="218" cy="236" r="14" fill="url(#cautionHatch)" stroke="#FF2A4B" stroke-width="1.25" data-caution="Guz kulszowy i nerw kulszowy — uważaj na mrowienie w nodze!"/>
+    </g>
+
+    <g id="tpl-base-hamstrings">
+      <path d="M104 24 L256 24 C264 96 254 186 236 270 L230 302 L130 302 L124 270 C106 186 96 96 104 24 Z" fill="url(#anatSkin)" stroke="#68738A" stroke-width="1.8"/>
+      <path d="M116 38 C110 112 118 186 136 250 L174 250 C176 186 174 112 170 38 Z" fill="url(#muscleBelly)" stroke="rgba(255,255,255,0.22)" stroke-width="1.1"/>
+      <path d="M244 38 C250 112 242 186 224 250 L186 250 C184 186 186 112 190 38 Z" fill="url(#muscleBelly)" stroke="rgba(255,255,255,0.22)" stroke-width="1.1"/>
+      <path d="M180 34 L180 248 M142 36 L146 250 M218 36 L214 250" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1.3"/>
+      <text x="116" y="106" class="anat-micro-label">Dwugłowy</text><text x="190" y="106" class="anat-micro-label">Półścięgnisty</text>
+    </g>
+    <g id="tpl-caution-hamstrings">
+      <ellipse cx="180" cy="284" rx="44" ry="18" fill="url(#cautionHatch)" stroke="#FF2A4B" stroke-width="1.3" data-caution="Dół podkolanowy — zaczynaj nacisk 2–3 cm powyżej zgięcia kolana!"/>
+      <text x="148" y="287" class="anat-danger-label">DÓŁ PODKOL.</text>
+    </g>
+
+    <g id="tpl-base-quads">
+      <path d="M108 24 L252 24 C264 90 256 178 234 268 L228 302 L132 302 L126 268 C104 178 96 90 108 24 Z" fill="url(#anatSkin)" stroke="#68738A" stroke-width="1.8"/>
+      <path d="M154 38 L204 38 L196 246 L164 246 Z" fill="url(#muscleBelly)" stroke="rgba(255,255,255,0.22)" stroke-width="1.1"/>
+      <path d="M116 48 L150 48 L154 244 L134 244 Z" fill="rgba(90,104,128,0.34)" stroke="rgba(255,255,255,0.18)" stroke-width="1"/>
+      <path d="M236 138 Q228 214 202 252 L198 164 Z" fill="url(#muscleBelly)" stroke="rgba(255,255,255,0.22)" stroke-width="1.1"/>
+      <ellipse cx="180" cy="278" rx="22" ry="16" fill="url(#boneIvory)" opacity="0.86" stroke="#68738A" stroke-width="1.4"/>
+      <text x="158" y="90" class="anat-micro-label">Prosty uda</text><text x="114" y="148" class="anat-micro-label">ITB</text><text x="202" y="242" class="anat-micro-label">VMO</text>
+    </g>
+    <g id="tpl-caution-quads">
+      <ellipse cx="222" cy="50" rx="25" ry="18" fill="url(#cautionHatch)" stroke="#FF2A4B" stroke-width="1.3" data-caution="Trójkąt udowy (pachwina) — tętnica i nerw udowy."/>
+      <ellipse cx="180" cy="278" rx="24" ry="18" fill="url(#cautionHatch)" stroke="#FF2A4B" stroke-width="1.25" data-caution="Rzepka — nie naciskaj bezpośrednio na kość."/>
+      <text x="163" y="281" class="anat-danger-label">RZEPKA</text>
+    </g>
+
+    <g id="tpl-base-calves">
+      <path d="M138 22 L222 22 L234 90 C246 142 236 188 210 230 L200 278 L204 302 L156 302 L160 278 L150 230 C124 188 114 142 126 90 Z" fill="url(#anatSkin)" stroke="#68738A" stroke-width="1.8"/>
+      <path d="M140 76 C126 116 132 164 176 188 L178 76 Z" fill="url(#muscleBelly)" stroke="rgba(255,255,255,0.24)" stroke-width="1.1"/>
+      <path d="M220 76 C234 116 228 164 184 188 L182 76 Z" fill="url(#muscleBelly)" stroke="rgba(255,255,255,0.24)" stroke-width="1.1"/>
+      <path d="M170 194 L190 194 L186 294 L174 294 Z" fill="url(#boneIvory)" opacity="0.72"/>
+      <text x="134" y="152" class="anat-micro-label">Brzuchaty</text><text x="160" y="260" class="anat-micro-label">Achilles</text>
+    </g>
+    <g id="tpl-caution-calves">
+      <ellipse cx="180" cy="48" rx="42" ry="18" fill="url(#cautionHatch)" stroke="#FF2A4B" stroke-width="1.3" data-caution="Dół podkolanowy — kończ nacisk 2 cm poniżej zgięcia kolana!"/>
+      <text x="148" y="51" class="anat-danger-label">DÓŁ PODKOL.</text>
+    </g>
+
+    <g id="tpl-base-arms">
+      <path d="M144 20 C172 12 208 18 220 46 L226 122 C224 142 214 158 212 178 L204 248 L212 272 L202 302 L160 302 L152 270 L158 248 L144 178 C140 156 132 138 134 112 Z" fill="url(#anatSkin)" stroke="#68738A" stroke-width="1.8"/>
+      <path d="M144 24 C172 18 206 24 218 52 L212 96 Q180 108 140 90 Z" fill="url(#muscleBelly)" stroke="rgba(255,255,255,0.22)" stroke-width="1.1"/>
+      <path d="M150 176 L206 176 L198 244 L162 244 Z" fill="url(#muscleBelly)" stroke="rgba(255,255,255,0.2)" stroke-width="1.1"/>
+      <text x="155" y="76" class="anat-micro-label">Naramienny</text><text x="153" y="218" class="anat-micro-label">Przedramię</text>
+    </g>
+    <g id="tpl-caution-arms">
+      <ellipse cx="180" cy="160" rx="28" ry="13" fill="url(#cautionHatch)" stroke="#FF2A4B" stroke-width="1.3" data-caution="Dół łokciowy — delikatne naczynia i nerwy."/>
+      <text x="157" y="163" class="anat-danger-label">ŁOKIEĆ</text>
+    </g>
+
+    <g id="tpl-base-chest">
+      <path d="M142 24 L218 24 L280 68 L294 140 L264 156 L256 290 L104 290 L96 156 L66 140 L80 68 Z" fill="url(#anatSkin)" stroke="#68738A" stroke-width="1.8"/>
+      <path d="M170 84 C144 82 114 86 98 112 L106 168 C134 176 156 172 170 162 Z" fill="url(#muscleBelly)" stroke="rgba(255,255,255,0.22)" stroke-width="1.1"/>
+      <path d="M190 84 C216 82 246 86 262 112 L254 168 C226 176 204 172 190 162 Z" fill="url(#muscleBelly)" stroke="rgba(255,255,255,0.22)" stroke-width="1.1"/>
+      <path d="M104 68 Q144 76 174 74 M256 68 Q216 76 186 74" fill="none" stroke="url(#boneIvory)" stroke-width="4" stroke-linecap="round"/>
+      <rect x="172" y="76" width="16" height="148" rx="7" fill="url(#boneIvory)" opacity="0.8"/>
+      <text x="112" y="144" class="anat-micro-label">Piersiowy</text><text x="206" y="144" class="anat-micro-label">Piersiowy</text>
+    </g>
+    <g id="tpl-caution-chest">
+      <rect x="171" y="74" width="18" height="154" rx="8" fill="url(#cautionHatch)" stroke="#FF2A4B" stroke-width="1.25" data-caution="Mostek — nie naciskaj kości."/>
+      <ellipse cx="92" cy="146" rx="16" ry="20" fill="url(#cautionHatch)" stroke="#FF2A4B" stroke-width="1.3" data-caution="Dół pachowy — splot nerwowy i węzły chłonne."/>
+      <ellipse cx="268" cy="146" rx="16" ry="20" fill="url(#cautionHatch)" stroke="#FF2A4B" stroke-width="1.3" data-caution="Dół pachowy — splot nerwowy i węzły chłonne."/>
+    </g>
+
+    <g id="tpl-base-feet">
+      <path d="M142 54 C166 38 206 42 222 68 C236 94 234 142 218 188 C208 216 216 248 206 276 C196 300 158 302 146 278 C134 252 142 216 138 186 C126 140 120 76 142 54 Z" fill="url(#anatSkin)" stroke="#68738A" stroke-width="1.8"/>
+      <path d="M150 86 L208 92 L192 252 L162 252 Z" fill="url(#muscleBelly)" stroke="rgba(255,255,255,0.22)" stroke-width="1.1"/>
+      <ellipse cx="177" cy="264" rx="22" ry="20" fill="url(#boneIvory)" opacity="0.52"/>
+      <ellipse cx="148" cy="36" rx="12" ry="15" fill="url(#anatSkin)" stroke="#68738A" stroke-width="1.6"/>
+      <ellipse cx="170" cy="30" rx="8" ry="12" fill="url(#anatSkin)" stroke="#68738A" stroke-width="1.5"/>
+      <ellipse cx="187" cy="33" rx="7" ry="11" fill="url(#anatSkin)" stroke="#68738A" stroke-width="1.5"/>
+      <ellipse cx="203" cy="40" rx="6.5" ry="10" fill="url(#anatSkin)" stroke="#68738A" stroke-width="1.5"/>
+      <ellipse cx="217" cy="52" rx="6" ry="9" fill="url(#anatSkin)" stroke="#68738A" stroke-width="1.5"/>
+      <text x="158" y="132" class="anat-micro-label">Łuk stopy</text><text x="163" y="272" class="anat-micro-label">Pięta</text>
+    </g>
+    <g id="tpl-caution-feet">
+      <circle cx="130" cy="248" r="11" fill="url(#cautionHatch)" stroke="#FF2A4B" stroke-width="1.25" data-caution="Kostka przyśrodkowa — omijaj szczyt kości."/>
+      <circle cx="220" cy="248" r="11" fill="url(#cautionHatch)" stroke="#FF2A4B" stroke-width="1.25" data-caution="Kostka boczna — omijaj szczyt kości."/>
+    </g>
+  </svg>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+
+      const MODES = {
+        relaks:    { label: 'Lekki relaks', desc: 'Bardzo powolne, kojące ruchy o niskim nacisku. Wycisza układ nerwowy.', pDelta: -1, durMult: 1.15, speedMult: 0.72, pace: 'Bardzo wolne' },
+        klasyczny: { label: 'Klasyczny', desc: 'Zbalansowany nacisk, podręcznikowa sekwencja 5 technik i praca dosercowa.', pDelta: 0, durMult: 1.0, speedMult: 1.0, pace: 'Umiarkowane' },
+        sportowy:  { label: 'Sportowy', desc: 'Szybsze, głębsze ugniatanie i wyciskanie regenerujące mięśnie po wysiłku.', pDelta: 1, durMult: 0.85, speedMult: 1.25, pace: 'Dynamiczne' },
+        gleboki:   { label: 'Głęboki / Terapeutyczny', desc: 'Powolna praca powięziowa (MFR) i punkty spustowe Travell & Simonsa (max 6–7/10 bólu).', pDelta: 1, durMult: 1.3, speedMult: 0.62, pace: 'Bardzo wolne' }
+      };
+
+      const ARM_POSES = {
+        along: {
+          svg: '<svg width="44" height="44" viewBox="0 0 48 48" fill="none"><circle cx="24" cy="9" r="4.5" stroke="#9AA3B2" stroke-width="1.8"/><rect x="17" y="15" width="14" height="22" rx="4" fill="#171B22" stroke="#9AA3B2" stroke-width="1.6"/><path d="M16 17 L11 22 L11 36" stroke="#00E5FF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M32 17 L37 22 L37 36" stroke="#00E5FF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+          title: 'Ręce wzdłuż ciała (dłonie do góry)',
+          desc: 'Rozluźnia obręcz barkową i opuszcza łopatki; najbardziej neutralna pozycja.'
+        },
+        up: {
+          svg: '<svg width="44" height="44" viewBox="0 0 48 48" fill="none"><circle cx="24" cy="12" r="4.5" stroke="#9AA3B2" stroke-width="1.8"/><rect x="17" y="18" width="14" height="22" rx="4" fill="#171B22" stroke="#9AA3B2" stroke-width="1.6"/><path d="M16 20 L10 15 L15 6 L22 6" stroke="#00E5FF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M32 20 L38 15 L33 6 L26 6" stroke="#00E5FF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+          title: 'Dłonie pod czołem / ręce w górę',
+          desc: 'Rozsuwa łopatki na boki — odsłania mięśnie międzyłopatkowe i odciąża barki.'
+        },
+        wide: {
+          svg: '<svg width="44" height="44" viewBox="0 0 48 48" fill="none"><circle cx="24" cy="10" r="4.5" stroke="#9AA3B2" stroke-width="1.8"/><rect x="17" y="16" width="14" height="22" rx="4" fill="#171B22" stroke="#9AA3B2" stroke-width="1.6"/><path d="M16 18 L5 24" stroke="#00E5FF" stroke-width="2.6" stroke-linecap="round"/><path d="M32 18 L43 24" stroke="#00E5FF" stroke-width="2.6" stroke-linecap="round"/></svg>',
+          title: 'Ręce rozłożone na boki (~45°)',
+          desc: 'Otwiera klatkę piersiową i przedni bark lub daje pełen dostęp do kończyny górnej.'
+        }
+      };
+
+      const HAND_META = {
+        full_palm:  { short: 'Cała dłoń',    name: 'Cała powierzchnia dłoniowa', angle: 'Dłoń płasko przylega do skóry, luźny nadgarstek' },
+        heel:       { short: 'Nasada dłoni', name: 'Nasada dłoni (podstawa)',    angle: 'Wyprost nadgarstka ~35°, palce uniesione, docisk nasadą' },
+        thumbs:     { short: 'Kciuki',       name: 'Opuszki kciuków',            angle: 'Kciuk w osi przedramienia, docisk ciężarem ciała' },
+        fingertips: { short: 'Opuszki',      name: 'Opuszki palców II–IV',       angle: 'Palce miękko ugięte, głębokie kółka opuszkami' },
+        knuckles:   { short: 'Kostki',       name: 'Kostki (luźna pięść)',       angle: 'Pięść rozluźniona, nadgarstek prosto w osi' },
+        pinch:      { short: 'Chwyt C',      name: 'Chwyt ugniatający C',        angle: 'Kciuk naprzeciw palców, unoszenie brzuśca mięśnia' },
+        ulnar:      { short: 'Krawędź',      name: 'Krawędź łokciowa dłoni',     angle: 'Dłoń ustawiona bokiem, sprężysty ruch krawędzią' },
+        forearm:    { short: 'Przedramię',   name: 'Przedramię (część mięsista)',angle: 'Szeroki płaski przesuw — omijaj ostrą kość łokciową' }
+      };
+
+      const PARTS = [
+        {
+          id: 'back', name: 'Plecy i lędźwie', tag: 'Tył', sub: 'Prostowniki, najszerszy grzbietu, równoległoboczne',
+          prep: { pos: 'Leżenie na brzuchu. Wałek pod stawy skokowe odciąża odcinek lędźwiowy.', anat: 'Prostownik grzbietu, najszerszy grzbietu, równoległoboczne i powięź piersiowo-lędźwiowa.', lymph: 'Od lędźwi w górę ku dołom pachowym. Umiarkowana ilość ciepłego olejku.', caution: 'Omijaj wyrostki kolczyste kręgosłupa oraz okolicę nerek (zakaz oklepywania).' },
+          lymph: [{ x: 64, y: 98 }, { x: 296, y: 98 }],
+          pins: [
+            { x: 146, y: 112, short: 'Równoległoboczny L', text: 'Równoległoboczny (lewy) — najczęstsze źródło piekącego bólu między łopatkami' },
+            { x: 214, y: 112, short: 'Równoległoboczny P', text: 'Równoległoboczny (prawy) — uciskaj wzmocnionym kciukiem 25 s na wydechu' },
+            { x: 146, y: 194, short: 'Prostownik L1', text: 'Prostownik grzbietu (Th12–L1) — kluczowy punkt sztywności dolnych pleców' }
+          ],
+          steps: [
+            { title: '1. Głaskanie wprowadzające', cue: 'Prowadź ciepłe, płaskie dłonie od kości krzyżowej w górę po obu stronach kręgosłupa szeroko na barki.', hand: 'full_palm', pressure: 2, motion: 'glide', dur: 90, armPose: 'along', paths: ['M 146 286 C 142 206, 138 134, 136 62 C 114 62, 90 78, 70 100', 'M 214 286 C 218 206, 222 134, 224 62 C 246 62, 270 78, 290 100'], muscles: 'Najszerszy grzbietu, czworoboczny, powięź.', tip: 'Zsynchronizuj pierwsze 3 ruchy z powolnym wydechem.', mistake: 'Ucisk bezpośrednio na kości kręgosłupa.', ergo: 'Szeroki wykrok u bioder, przenoś ciężar ciała.' },
+            { title: '2. Rozcieranie przykręgosłupowe', cue: 'Wykonuj małe, głębokie kółka opuszkami wzdłuż prostowników od lędźwi aż między łopatki.', hand: 'fingertips', pressure: 3, motion: 'circle', dur: 110, armPose: 'up', paths: ['M 148 272 L 146 66', 'M 212 272 L 214 66'], muscles: 'Prostowniki grzbietu i równoległoboczne.', tip: 'Dłonie pod czołem rozsuwają łopatki i odsłaniają mięśnie.', mistake: 'Zbyt mocny nacisk w strefie nerek.', ergo: 'Rozluźnione barki, palce lekko ugięte.' },
+            { title: '3. Ugniatanie najszerszego grzbietu', cue: 'Opracuj boki pleców i brzegi łopatek płynnym ugniataniem nasadą dłoni w górę ku pachom.', hand: 'heel', pressure: 4, motion: 'knead', dur: 120, armPose: 'along', paths: ['M 110 262 C 96 202, 104 142, 102 86', 'M 250 262 C 264 202, 256 142, 258 86'], muscles: 'Najszerszy grzbietu, środkowy czworoboczny.', tip: 'Opracuj najpierw stronę dalszą od siebie dla lepszej dźwigni.', mistake: 'Szczypanie skóry zamiast przemieszczania mięśnia.', ergo: 'Rotacja bioder oszczędza nadgarstki.' },
+            { title: '4. Głęboki przesuw przedramieniem (MFR)', cue: 'Przyłóż miękką część przedramienia na prostowniku i wykonaj powolny przesuw w górę (4–5 s).', hand: 'forearm', pressure: 4, motion: 'glide', dur: 105, armPose: 'along', paths: ['M 144 268 L 138 68', 'M 216 268 L 222 68'], muscles: 'Powięź piersiowo-lędźwiowa i głębokie prostowniki.', tip: 'Gdy poczujesz opór tkanki — zwolnij tempo o połowę.', mistake: 'Zjeżdżanie kością łokciową na kręgosłup.', ergo: 'Ugnij własne kolana i pracuj ciężarem ciała.' },
+            { title: '5. Wyciszenie i drenaż końcowy', cue: 'Zakończ długimi, coraz lżejszymi głaskaniami całych pleców aż do zsunięcia dłoni z barków.', hand: 'full_palm', pressure: 1, motion: 'glide', dur: 60, armPose: 'along', paths: ['M 146 286 C 128 202, 112 128, 98 68', 'M 214 286 C 232 202, 248 128, 262 68'], muscles: 'Wyciszenie receptorów skóry i układu nerwowego.', tip: 'Zatrzymaj ciepłe dłonie nieruchomo na łopatkach na 5 s.', mistake: 'Nagłe oderwanie rąk.', ergo: 'Spokojny, wyrównany oddech.' }
+          ]
+        },
+        {
+          id: 'neck', name: 'Kark i barki', tag: 'Tył / Góra', sub: 'Górny czworoboczny, dźwigacz łopatki, potylica',
+          prep: { pos: 'Leżenie na brzuchu (czoło na poduszce) lub na siedząco z czołem opartym o poduszkę.', anat: 'Część zstępująca czworobocznego, dźwigacz łopatki, mięśnie podpotyliczne.', lymph: 'Od podstawy czaszki w dół i na boki ku barkom. Mała ilość olejku.', caution: 'Zero ucisku na kręgi szyjne, zakaz oklepywania karku i ucisku przodu szyi.' },
+          lymph: [{ x: 72, y: 196 }, { x: 288, y: 196 }],
+          pins: [
+            { x: 120, y: 152, short: 'Czworoboczny L', text: 'TrP1 Czworoboczny górny — promieniuje bólem do skroni (napięciowy ból głowy)' },
+            { x: 240, y: 152, short: 'Czworoboczny P', text: 'TrP1 Czworoboczny (prawy) — rozluźniaj szerokim chwytem C' },
+            { x: 144, y: 196, short: 'Dźwigacz łopatki', text: 'Dźwigacz łopatki (kąt górny) — kłucie przy obracaniu głowy' }
+          ],
+          steps: [
+            { title: '1. Głaskanie od potylicy po barki', cue: 'Prowadź ciepłe dłonie od podstawy czaszki wzdłuż boków szyi szeroko na barki.', hand: 'full_palm', pressure: 2, motion: 'glide', dur: 60, armPose: 'along', paths: ['M 160 94 C 150 134, 120 158, 72 194', 'M 200 94 C 210 134, 240 158, 288 194'], muscles: 'Czworoboczny i mięśnie karku.', tip: 'Wyprowadź ruch aż za staw barkowy.', mistake: 'Nacisk na kręgi szyjne.', ergo: 'Stań wygodnie za głową.' },
+            { title: '2. Rozcieranie podpotyliczne', cue: 'Wykonuj wolne kółka opuszkami tuż pod krawędzią czaszki oraz po obu stronach karku.', hand: 'fingertips', pressure: 3, motion: 'circle', dur: 90, armPose: 'along', paths: ['M 160 92 L 152 164 L 94 188', 'M 200 92 L 208 164 L 266 188'], muscles: 'Mięśnie podpotyliczne.', tip: 'Powolny ruch znosi napięciowy ból głowy.', mistake: 'Ucisk na przód szyi.', ergo: 'Niskie łokcie, luźne barki.' },
+            { title: '3. Ugniatanie barków (Chwyt C)', cue: 'Chwyć szerokim chwytem C górny brzeg czworobocznego i naprzemiennie go ugniataj.', hand: 'pinch', pressure: 4, motion: 'knead', dur: 110, armPose: 'along', paths: ['M 146 146 C 122 158, 98 170, 74 186', 'M 214 146 C 238 158, 262 170, 286 186'], muscles: 'Górna część czworobocznego.', tip: 'Unieś mięsień miękko w górę, ściśnij i rozluźnij.', mistake: 'Szczypanie samej skóry.', ergo: 'Neutralne nadgarstki.' },
+            { title: '4. Kompresja dźwigacza łopatki', cue: 'Znajdź tkliwy guzek przy górnym kącie łopatki i utrzymaj stabilny ucisk kciukiem 25–30 s.', hand: 'thumbs', pressure: 4, motion: 'press', dur: 95, armPose: 'up', paths: ['M 120 152 L 144 192', 'M 240 152 L 216 192'], muscles: 'Dźwigacz łopatki.', tip: 'Z każdym długim wydechem tkanka puszcza napięcie.', mistake: 'Przekraczanie bólu 7/10.', ergo: 'Dociąż kciuk drugą dłonią.' },
+            { title: '5. Wyciszenie karku', cue: 'Zamknij 5 bardzo wolnymi głaskaniami od potylicy po zewnętrzną krawędź barków.', hand: 'full_palm', pressure: 1, motion: 'glide', dur: 60, armPose: 'along', paths: ['M 160 96 C 146 138, 114 166, 72 194', 'M 200 96 C 214 138, 246 166, 288 194'], muscles: 'Obręcz barkowa.', tip: 'Przytrzymaj ciepłe dłonie na barkach 5 s.', mistake: 'Nigdy nie oklepuj szyi.', ergo: 'Spokojny oddech.' }
+          ]
+        },
+        {
+          id: 'glutes', name: 'Pośladki i gruszkowaty', tag: 'Tył / Miednica', sub: 'Pośladkowy wielki, średni, mięsień gruszkowaty',
+          prep: { pos: 'Leżenie na brzuchu z wałkiem pod kostkami. Okryj resztę ciała ręcznikiem.', anat: 'Pośladkowy wielki, średni (pod grzebieniem biodrowym) i głęboki gruszkowaty.', lymph: 'W górę i na zewnątrz ku bocznym węzłom pachwinowym.', caution: 'Omijaj kość krzyżową i guz kulszowy. Przy mrowieniu w nodze natychmiast zwolnij!' },
+          lymph: [{ x: 64, y: 120 }, { x: 296, y: 120 }],
+          pins: [
+            { x: 112, y: 110, short: 'Pośl. średni L', text: 'Pośladkowy średni — główny winowajca bólu w dole pleców i biodrze' },
+            { x: 132, y: 168, short: 'Gruszkowaty', text: 'Mięsień gruszkowaty — rozluźniaj powoli przedramieniem; zero mrowienia!' },
+            { x: 248, y: 110, short: 'Pośl. średni P', text: 'Pośladkowy średni (prawy) — kolisty ucisk nasadą dłoni' }
+          ],
+          steps: [
+            { title: '1. Okrężne głaskanie pośladków', cue: 'Szerokie, pewne ruchy całymi dłońmi od fałdu w górę ku grzebieniowi biodrowemu i na boki.', hand: 'full_palm', pressure: 3, motion: 'glide', dur: 70, armPose: 'up', paths: ['M 142 258 C 102 222, 82 152, 114 96 C 138 74, 158 106, 164 144', 'M 218 258 C 258 222, 278 152, 246 96 C 222 74, 202 106, 196 144'], muscles: 'Pośladkowy wielki i powięź.', tip: 'Zdecydowany, szeroki dotyk daje pełen komfort.', mistake: 'Niepewne, zbyt lekkie ruchy palcami.', ergo: 'Stabilny wykrok przy biodrach.' },
+            { title: '2. Rozcieranie grzebienia biodrowego', cue: 'Głębokie kółka nasadą dłoni tuż pod górną krawędzią miednicy.', hand: 'heel', pressure: 4, motion: 'circle', dur: 100, armPose: 'up', paths: ['M 158 104 C 126 94, 98 112, 84 148', 'M 202 104 C 234 94, 262 112, 276 148'], muscles: 'Pośladkowy średni i mały.', tip: 'Dociąż dłoń drugą ręką.', mistake: 'Tarcie po brzegu kości biodrowej.', ergo: 'Przenoś ciężar tułowia.' },
+            { title: '3. Głębokie ugniatanie kostkami', cue: 'Opracuj masę pośladka luźną pięścią okrężnym ugniataniem ku górze.', hand: 'knuckles', pressure: 4, motion: 'knead', dur: 105, armPose: 'up', paths: ['M 134 242 C 110 198, 108 152, 128 114', 'M 226 242 C 250 198, 252 152, 232 114'], muscles: 'Pośladkowy wielki.', tip: 'Kostki chronią Twoje kciuki.', mistake: 'Szarpane, szybkie tempo.', ergo: 'Nadgarstek w osi przedramienia.' },
+            { title: '4. Rozluźnianie gruszkowatego', cue: 'Ułóż miękkie przedramię w centrum pośladka i prowadź powolny przesuw ku bokowi biodra.', hand: 'forearm', pressure: 4, motion: 'glide', dur: 100, armPose: 'up', paths: ['M 160 162 L 88 182', 'M 200 162 L 272 182'], muscles: 'Gruszkowaty i rotatory biodra.', tip: 'Zatrzymaj 15 s na tkliwym miejscu podczas wydechu.', mistake: 'Ignorowanie mrowienia w nodze!', ergo: 'Ugnij kolana — nacisk z ciężaru ciała.' },
+            { title: '5. Wyciszenie miednicy', cue: 'Zamknij powolnymi, szerokimi głaskaniami w stronę boków bioder.', hand: 'full_palm', pressure: 1, motion: 'glide', dur: 60, armPose: 'up', paths: ['M 150 250 C 110 202, 92 146, 80 116', 'M 210 250 C 250 202, 268 146, 280 116'], muscles: 'Obręcz biodrowa.', tip: 'Płynnie połącz ruch z lędźwiami.', mistake: 'Gwałtowne zakończenie.', ergo: 'Luźne ramiona.' }
+          ]
+        },
+        {
+          id: 'hamstrings', name: 'Tył uda', tag: 'Tył / Noga', sub: 'Dwugłowy uda, półścięgnisty, półbłoniasty',
+          prep: { pos: 'Leżenie na brzuchu, wałek pod stawami skokowymi (lekko ugięte kolana).', anat: 'Dwugłowy uda (zewnątrz), półścięgnisty i półbłoniasty (wewnątrz).', lymph: 'Od 2–3 cm nad dołem podkolanowym w górę ku pośladkowi.', caution: 'Zakaz nacisku w dole podkolanowym i na guz kulszowy.' },
+          lymph: [{ x: 180, y: 36 }],
+          pins: [
+            { x: 146, y: 148, short: 'Dwugłowy uda', text: 'Dwugłowy uda — częste napięcie i przeciążenia u biegaczy' },
+            { x: 210, y: 176, short: 'Półbłoniasty', text: 'Półbłoniasty / półścięgnisty — sztywność przy skłonie' }
+          ],
+          steps: [
+            { title: '1. Głaskanie dosercowe tyłu uda', cue: 'Zacznij 3 cm nad kolanem i prowadź obie dłonie płynnie w górę pod pośladek.', hand: 'full_palm', pressure: 2, motion: 'glide', dur: 60, armPose: 'up', paths: ['M 150 256 C 138 190, 134 114, 144 44', 'M 210 256 C 222 190, 226 114, 216 44'], muscles: 'Grupa kulszowo-goleniowa.', tip: 'Wracaj lekko po bokach bez odrywania rąk.', mistake: 'Nacisk w dole podkolanowym.', ergo: 'Szeroki wykrok przy boku stołu.' },
+            { title: '2. Rozcieranie bruzdy środkowej', cue: 'Rozcieraj kciukami wzdłuż centralnej bruzdy dzielącej dwugłowy od półścięgnistego.', hand: 'thumbs', pressure: 3, motion: 'circle', dur: 90, armPose: 'up', paths: ['M 172 252 L 172 52', 'M 188 252 L 188 52'], muscles: 'Przegroda między głowami mięśni.', tip: 'Uwalnia sklejenia powięziowe i zwiększa zakres skłonu.', mistake: 'Zbyt szybki ślizg po skórze.', ergo: 'Kciuki stabilnie w osi.' },
+            { title: '3. Naprzemienne ugniatanie', cue: 'Przetaczaj masę mięśniową tyłu uda oburącz od kolana w górę ku pośladkowi.', hand: 'full_palm', pressure: 4, motion: 'knead', dur: 110, armPose: 'up', paths: ['M 148 250 C 136 184, 142 120, 152 54', 'M 212 250 C 224 184, 218 120, 208 54'], muscles: 'Dwugłowy, półścięgnisty, półbłoniasty.', tip: 'Rytmiczny ruch fali najlepiej rozluźnia duże mięśnie.', mistake: 'Dociskanie mięśnia na siłę do kości udowej.', ergo: 'Kołysz ciężarem z nogi na nogę.' },
+            { title: '4. Powolny przesuw przedramieniem', cue: 'Przyłóż płaskie przedramię nad kolanem i wykonaj 3 powolne przesuwy aż pod pośladek.', hand: 'forearm', pressure: 4, motion: 'glide', dur: 90, armPose: 'up', paths: ['M 180 250 L 180 50'], muscles: 'Głęboka powięź tylna uda.', tip: 'Jeden przesuw trwa ok. 5 sekund.', mistake: 'Pośpiech i nacisk za kolanem.', ergo: 'Obniż środek ciężkości.' },
+            { title: '5. Wstrząsanie i wyciszenie', cue: 'Lekko wstrząśnij rozluźnionym udem i zamknij powolnymi głaskaniami w górę.', hand: 'full_palm', pressure: 1, motion: 'glide', dur: 55, armPose: 'up', paths: ['M 154 256 L 146 46', 'M 206 256 L 214 46'], muscles: 'Tylna taśma uda.', tip: 'Wstrząsanie daje świetne uczucie lekkości nóg.', mistake: 'Brak wyciszenia na koniec.', ergo: 'Lekkie, miękkie ręce.' }
+          ]
+        },
+        {
+          id: 'quads', name: 'Przód uda i ITB', tag: 'Przód / Noga', sub: 'Czworogłowy uda, VMO, pasmo biodrowo-piszczelowe',
+          prep: { pos: 'Leżenie na plecach z wałkiem pod kolanami.', anat: '4 głowy czworogłowego (prosty uda, obszerny boczny, VMO) oraz pasmo ITB.', lymph: 'Od poziomu nad rzepką w górę ku pachwinie.', caution: 'Omijaj trójkąt udowy w wewnętrznej pachwinie oraz samą rzepkę kolanową.' },
+          lymph: [{ x: 222, y: 50 }],
+          pins: [
+            { x: 176, y: 122, short: 'Prosty uda', text: 'Mięsień prosty uda — częsta przyczyna bólu z przodu kolana' },
+            { x: 130, y: 168, short: 'Pasmo ITB', text: 'Obszerny boczny / ITB — wrażliwe pasmo, pracuj szeroko' },
+            { x: 212, y: 218, short: 'VMO (kolano)', text: 'VMO (obszerny przyśrodkowy) — stabilizuje rzepkę' }
+          ],
+          steps: [
+            { title: '1. Głaskanie czworogłowego', cue: 'Zacznij nad rzepką i prowadź obie dłonie płynnie w górę do biodra, obejmując bok uda.', hand: 'full_palm', pressure: 2, motion: 'glide', dur: 60, armPose: 'along', paths: ['M 150 252 C 136 184, 134 114, 144 46', 'M 206 252 C 216 184, 214 114, 200 62'], muscles: '4 głowy czworogłowego.', tip: 'Obejmij całą przednią i boczną powierzchnię.', mistake: 'Nacisk na rzepkę lub pachwinę.', ergo: 'Stań u kolan twarzą ku biodrom.' },
+            { title: '2. Rozcieranie głów mięśnia', cue: 'Koliste rozcieranie nasadą dłoni wzdłuż środka i boku uda aż pod biodro.', hand: 'heel', pressure: 3, motion: 'circle', dur: 90, armPose: 'along', paths: ['M 172 248 L 172 58', 'M 136 248 L 134 64'], muscles: 'Prosty uda i VMO.', tip: 'Opracuj strefę nad wewnętrznym brzegiem kolana.', mistake: 'Głęboki nacisk w górnej wewnętrznej 1/3 uda.', ergo: 'Nadgarstek prosto w osi.' },
+            { title: '3. Ugniatanie czworogłowego', cue: 'Ugniataj szerokim, naprzemiennym chwytem przednią masę uda od kolana w górę.', hand: 'full_palm', pressure: 4, motion: 'knead', dur: 110, armPose: 'along', paths: ['M 148 244 C 138 180, 142 116, 150 58', 'M 204 244 C 214 180, 210 116, 198 66'], muscles: 'Mięsień czworogłowy uda.', tip: 'Unoszenie mięśnia lepiej go ukrwia.', mistake: 'Szczypanie skóry wewnętrznego uda.', ergo: 'Przenoś ciężar z nogi na nogę.' },
+            { title: '4. Powolny przesuw pasma ITB', cue: 'Szeroki, powolny przesuw nasadą dłoni po zewnętrznym boku uda do biodra.', hand: 'heel', pressure: 3, motion: 'glide', dur: 85, armPose: 'along', paths: ['M 128 246 L 126 56'], muscles: 'Pasmo ITB i obszerny boczny.', tip: 'Pasmo ITB jest wrażliwe — nie używaj ostrego łokcia.', mistake: 'Przekraczanie bólu 6/10.', ergo: 'Jeden płynny ruch trwa ok. 4–5 s.' },
+            { title: '5. Wyciszenie uda', cue: 'Zamknij powolnymi głaskaniami i delikatnym wstrząśnięciem uda.', hand: 'full_palm', pressure: 1, motion: 'glide', dur: 55, armPose: 'along', paths: ['M 152 252 L 146 48', 'M 202 252 L 198 62'], muscles: 'Przednia taśma uda.', tip: 'Wstrząśnięcie znosi resztkowe napięcie nad kolanem.', mistake: 'Ucisk rzepki.', ergo: 'Spokojny finał.' }
+          ]
+        },
+        {
+          id: 'calves', name: 'Łydki i Achilles', tag: 'Tył / Podudzie', sub: 'Brzuchaty łydki, płaszczkowaty, ścięgno Achillesa',
+          prep: { pos: 'Leżenie na brzuchu z wałkiem pod kostkami (stopy zwisają swobodnie).', anat: 'Brzuchaty łydki (2 głowy), głęboki płaszczkowaty i ścięgno Achillesa.', lymph: 'Od pięty i kostek w górę ku dołowi podkolanowemu (zakończ 2 cm przed zgięciem).', caution: 'Zakaz nacisku w dole podkolanowym! Jednostronny obrzęk, ból i ciepło łydki = zakrzepica (ZAKAZ!).' },
+          lymph: [{ x: 180, y: 48 }],
+          pins: [
+            { x: 160, y: 128, short: 'Głowa przyśr.', text: 'Głowa przyśrodkowa brzuchatego — częste źródło nocnych skurczów' },
+            { x: 200, y: 128, short: 'Głowa boczna', text: 'Głowa boczna brzuchatego — przeciążenia biegowe' },
+            { x: 180, y: 196, short: 'Płaszczkowaty', text: 'Mięsień płaszczkowaty — często daje poranny ból pięty' }
+          ],
+          steps: [
+            { title: '1. Głaskanie dosercowe łydki', cue: 'Obejmij staw skokowy całymi dłońmi i prowadź płynny ruch w górę aż pod dół podkolanowy.', hand: 'full_palm', pressure: 2, motion: 'glide', dur: 60, armPose: 'up', paths: ['M 166 280 C 148 216, 138 144, 154 74', 'M 194 280 C 212 216, 222 144, 206 74'], muscles: 'Brzuchaty i płaszczkowaty.', tip: 'Wracaj lekko bokami bez odrywania dłoni.', mistake: 'Nacisk w dole podkolanowym.', ergo: 'Wałek pod kostkami ułatwia dostęp.' },
+            { title: '2. Rozcieranie Achillesa i przegrody', cue: 'Naprzemienne kółka kciukami po bokach ścięgna Achillesa i między głowami łydki.', hand: 'thumbs', pressure: 3, motion: 'circle', dur: 90, armPose: 'up', paths: ['M 170 274 L 162 92', 'M 190 274 L 198 92'], muscles: 'Okolice Achillesa i przegroda.', tip: 'Palce II–V obejmują łydkę z boków dla stabilizacji.', mistake: 'Bolesne tarcie po grzbiecie ścięgna.', ergo: 'Kciuki proste w osi.' },
+            { title: '3. Ugniatanie poprzeczne brzuśca', cue: 'Chwyć brzusiec łydki oburącz i ugniataj naprzemiennie od dołu ku górze.', hand: 'full_palm', pressure: 4, motion: 'knead', dur: 105, armPose: 'up', paths: ['M 152 222 C 142 180, 150 138, 160 88', 'M 208 222 C 218 180, 210 138, 200 88'], muscles: 'Brzuchaty łydki.', tip: 'Lekkie ugięcie kolana jeszcze mocniej rozluźnia łydkę.', mistake: 'Ignorowanie skurczu (zegnij wtedy stopę ku kolanu).', ergo: 'Stań z boku na wysokości kolan.' },
+            { title: '4. Głębokie wyciskanie kostkami', cue: 'Przyłóż kostki luźnej pięści nad ścięgnem i wykonaj powolny, głęboki przesuw w górę.', hand: 'knuckles', pressure: 4, motion: 'glide', dur: 85, armPose: 'up', paths: ['M 172 238 L 164 84', 'M 188 238 L 196 84'], muscles: 'Płaszczkowaty i powięź łydki.', tip: 'Świetna regeneracja po bieganiu i ciężkich nogach.', mistake: 'Wchodzenie w dół podkolanowy.', ergo: 'Nadgarstek prosty, ciężar barku.' },
+            { title: '5. Wstrząsanie i wyciszenie', cue: 'Delikatnie wstrząśnij łydką na boki i zamknij powolnymi głaskaniami w górę.', hand: 'full_palm', pressure: 1, motion: 'glide', dur: 55, armPose: 'up', paths: ['M 164 278 L 158 76', 'M 196 278 L 202 76'], muscles: 'Całe podudzie.', tip: 'Wstrząsanie natychmiast obniża napięcie.', mistake: 'Praca przy objawach zakrzepicy.', ergo: 'Miękkie, lekkie ręce.' }
+          ]
+        },
+        {
+          id: 'arms', name: 'Ręce i przedramiona', tag: 'Kończyna górna', sub: 'Naramienny, biceps/triceps, przedramię, dłoń',
+          prep: { pos: 'Leżenie na plecach (ramię odwiedzione na ~45°, wygodnie podparte) lub na brzuchu.', anat: 'Naramienny, biceps, triceps, zginacze i prostowniki przedramienia, kłąb kciuka.', lymph: 'Od palców i dłoni ku łokciowi, a z ramienia ku dołowi pachowemu.', caution: 'Zmniejsz nacisk w dole łokciowym, wewnętrznej bruździe bicepsa i bruździe nerwu łokciowego.' },
+          lymph: [{ x: 180, y: 160 }, { x: 146, y: 48 }],
+          pins: [
+            { x: 162, y: 192, short: 'Prostowniki', text: 'Prostowniki przedramienia — przeciążenie od myszki / łokieć tenisisty' },
+            { x: 184, y: 58, short: 'Naramienny', text: 'Mięsień naramienny — punkt przeciążenia barków' },
+            { x: 168, y: 274, short: 'Kłąb kciuka', text: 'Kłąb kciuka — spięty od telefonu i pracy manualnej' }
+          ],
+          steps: [
+            { title: '1. Głaskanie całej ręki', cue: 'Obejmij dłoń i nadgarstek, prowadząc płynny ruch w górę aż na bark.', hand: 'full_palm', pressure: 2, motion: 'glide', dur: 60, armPose: 'wide', paths: ['M 170 272 C 164 210, 158 138, 164 52', 'M 190 272 C 196 210, 202 138, 194 52'], muscles: 'Cała kończyna górna.', tip: 'Podtrzymuj rękę wolną dłonią dla pełnego rozluźnienia.', mistake: 'Mocny nacisk w zgięciu łokcia.', ergo: 'Stań po boku ramienia.' },
+            { title: '2. Rozcieranie przedramienia', cue: 'Rozcieraj kciukami zginacze i prostowniki od nadgarstka 2 cm pod łokieć.', hand: 'thumbs', pressure: 3, motion: 'circle', dur: 90, armPose: 'wide', paths: ['M 172 250 L 166 176', 'M 188 250 L 192 176'], muscles: 'Zginacze i prostowniki nadgarstka.', tip: 'Ogromna ulga dla osób pracujących przy komputerze.', mistake: 'Ucisk nerwu łokciowego (prąd w małym palcu).', ergo: 'Oprzyj dłoń pacjenta na swoim biodrze.' },
+            { title: '3. Ugniatanie ramienia i barku', cue: 'Ugniataj biceps, triceps i bark miękkim chwytem C od łokcia w górę.', hand: 'pinch', pressure: 3, motion: 'knead', dur: 100, armPose: 'wide', paths: ['M 164 142 C 156 106, 158 72, 168 42', 'M 196 142 C 204 106, 202 72, 192 42'], muscles: 'Biceps, triceps, naramienny.', tip: 'Unoszenie mięśnia bez wciskania w kość.', mistake: 'Ucisk bruzdy przyśrodkowej ramienia.', ergo: 'Niskie, luźne barki.' },
+            { title: '4. Rozluźnianie dłoni i kłębu', cue: 'Rozmasuj okrężnie kłąb kciuka i śródręcze, a potem delikatnie wyciągnij palce.', hand: 'thumbs', pressure: 3, motion: 'circle', dur: 85, armPose: 'wide', paths: ['M 170 290 L 168 254', 'M 190 290 L 192 254'], muscles: 'Kłąb kciuka i wnętrze dłoni.', tip: 'Masaż dłoni głęboko wycisza układ nerwowy.', mistake: 'Strzelanie stawami palców na siłę.', ergo: 'Podpieraj grzbiet dłoni swoimi palcami.' },
+            { title: '5. Wyciszenie kończyny', cue: '4 długie, lekkie pociągnięcia od opuszków palców aż po bark.', hand: 'full_palm', pressure: 1, motion: 'glide', dur: 50, armPose: 'wide', paths: ['M 174 282 L 166 46', 'M 186 282 L 192 46'], muscles: 'Relaksacja kończyny górnej.', tip: 'Powoli zsuń dłonie z końcówek palców.', mistake: 'Nagłe oderwanie rąk.', ergo: 'Spokojny finał.' }
+          ]
+        },
+        {
+          id: 'chest', name: 'Klatka piersiowa', tag: 'Przód / Góra', sub: 'Piersiowy większy i mniejszy, strefa podobojczykowa',
+          prep: { pos: 'Leżenie na plecach, mała poduszka pod głową, wałek pod kolanami i okrycie.', anat: 'Piersiowy większy, głęboki piersiowy mniejszy oraz przedni akton barku.', lymph: 'Od mostka pod obojczykami szeroko na zewnątrz ku barkom.', caution: 'Omijaj mostek, obojczyki, tkankę gruczołową oraz głęboki dół pachowy.' },
+          lymph: [{ x: 92, y: 132 }, { x: 268, y: 132 }],
+          pins: [
+            { x: 126, y: 112, short: 'Piersiowy mn. L', text: 'Piersiowy mniejszy — jego przykurcz powoduje garbiące się barki' },
+            { x: 234, y: 112, short: 'Piersiowy mn. P', text: 'Piersiowy mniejszy (prawy) — pracuj łagodnie, zero mrowienia w ręce' }
+          ],
+          steps: [
+            { title: '1. Głaskanie otwierające klatkę', cue: 'Prowadź dłonie od mostka pod obojczykami szeroko na zewnątrz ku barkom.', hand: 'full_palm', pressure: 2, motion: 'glide', dur: 60, armPose: 'wide', paths: ['M 168 114 C 142 104, 114 98, 90 116', 'M 192 114 C 218 104, 246 98, 270 116'], muscles: 'Piersiowy większy.', tip: 'Natychmiast pogłębia oddech.', mistake: 'Nacisk na mostek lub dół pachowy.', ergo: 'Stań za głową osoby masowanej.' },
+            { title: '2. Rozcieranie podobojczykowe', cue: 'Delikatne kółka opuszkami tuż pod obojczykiem od mostka ku barkom.', hand: 'fingertips', pressure: 2, motion: 'circle', dur: 80, armPose: 'wide', paths: ['M 166 94 L 106 98', 'M 194 94 L 254 98'], muscles: 'Podobojczykowy i górny piersiowy.', tip: 'Znosi uczucie ściśnięcia w klatce od stresu.', mistake: 'Ucisk kości obojczyka.', ergo: 'Ciepłe, miękkie opuszki.' },
+            { title: '3. Ugniatanie krawędzi barku', cue: 'Chwyć miękkim chwytem C brzeg piersiowego przy barku i delikatnie ugniataj.', hand: 'pinch', pressure: 3, motion: 'knead', dur: 90, armPose: 'wide', paths: ['M 134 112 L 106 120', 'M 226 112 L 254 120'], muscles: 'Boczny brzeg piersiowego.', tip: 'Skuteczne na zaokrąglone plecy od biurka.', mistake: 'Wkładanie palców głęboko pod pachę.', ergo: 'Komfortowy kąt nadgarstka.' },
+            { title: '4. Otwieranie barków na wydechu', cue: 'Przesuń nasadą dłoni od mostka ku barkom i miękko dociśnij barki w dół na wydechu.', hand: 'heel', pressure: 3, motion: 'glide', dur: 80, armPose: 'wide', paths: ['M 158 104 L 94 90', 'M 202 104 L 266 90'], muscles: 'Piersiowy mniejszy i przedni bark.', tip: 'Zsynchronizuj docisk z długim wydechem.', mistake: 'Mocny docisk przy urazach barku.', ergo: 'Praca zza głowy ciężarem ciała.' },
+            { title: '5. Wyciszenie klatki', cue: 'Lekkie, szerokie głaskania po górnej klatce i barkach.', hand: 'full_palm', pressure: 1, motion: 'glide', dur: 50, armPose: 'wide', paths: ['M 166 110 C 138 100, 112 96, 88 112', 'M 194 110 C 222 100, 248 96, 272 112'], muscles: 'Klatka piersiowa i obręcz barkowa.', tip: 'Zatrzymaj dłonie na barkach na 5 s.', mistake: 'Gwałtowne oderwanie dłoni.', ergo: 'Spokojny oddech.' }
+          ]
+        },
+        {
+          id: 'feet', name: 'Stopy i rozcięgno', tag: 'Podeszwa / Dół', sub: 'Rozcięgno podeszwowe, łuk stopy, pięta, palce',
+          prep: { pos: 'Leżenie na plecach lub brzuchu z poduszką pod kostką, aby podeszwa była dobrze dostępna.', anat: 'Rozcięgno podeszwowe, krótkie zginacze palców, odwodziciel palucha i łuk poprzeczny.', lymph: 'Od palców wzdłuż podeszwy i grzbietu stopy ku stawowi skokowemu.', caution: 'Omijaj szczyty kostek. Przy cukrzycy lub ostrym zapaleniu pięty stosuj wyłącznie delikatny nacisk.' },
+          lymph: [{ x: 178, y: 288 }],
+          pins: [
+            { x: 172, y: 120, short: 'Łuk poprzeczny', text: 'Środek poduszki pod palcami — głęboki relaks całej stopy' },
+            { x: 162, y: 192, short: 'Rozcięgno środek', text: 'Rozcięgno podeszwowe — kluczowy punkt przy bólu stóp i ostrogi piętowej' },
+            { x: 176, y: 248, short: 'Przyczep pięty', text: 'Przednia krawędź pięty — masuj powoli i uważnie kciukiem' }
+          ],
+          steps: [
+            { title: '1. Ocieplające głaskanie stopy', cue: 'Obejmij stopę oburącz i wykonuj pewne pociągnięcia od palców przez podeszwę i grzbiet ku kostce.', hand: 'full_palm', pressure: 2, motion: 'glide', dur: 55, armPose: 'along', paths: ['M 160 66 L 164 254', 'M 198 72 L 192 254'], muscles: 'Skóra i tkanki powierzchowne stopy.', tip: 'Pewny, ciepły chwyt zapobiega łaskotaniu!', mistake: 'Zbyt delikatne muskanie opuszkami.', ergo: 'Usiądź wygodnie u stóp.' },
+            { title: '2. Rozcieranie łuku kciukami', cue: 'Przesuwaj kciuki okrężnie i naprzemiennie wzdłuż całego łuku stopy od poduszki do pięty.', hand: 'thumbs', pressure: 4, motion: 'circle', dur: 100, armPose: 'along', paths: ['M 164 92 L 168 242', 'M 192 96 L 186 242'], muscles: 'Rozcięgno podeszwowe i zginacze palców.', tip: 'Pozostałe palce stabilizują grzbiet stopy.', mistake: 'Bolesny nacisk na kość piętową przy zapaleniu.', ergo: 'Kciuki lekko ugięte bez przeprostu.' },
+            { title: '3. Głębokie prasowanie kostkami', cue: 'Przyłóż luźną pięść pod palcami i powoli przeciągnij kostkami po rozcięgnie w stronę pięty.', hand: 'knuckles', pressure: 4, motion: 'glide', dur: 95, armPose: 'along', paths: ['M 178 88 L 178 248'], muscles: 'Rozcięgno podeszwowe.', tip: 'Drugą dłonią lekko odegnij palce stopy w górę — rozciąga powięź!', mistake: 'Szybkie szorowanie bez nacisku.', ergo: 'Prosty nadgarstek.' },
+            { title: '4. Rozciąganie łuku i palców', cue: 'Rozchyl łuk poprzeczny na boki kciukami, a potem delikatnie rozmasuj i wyciągnij każdy palec.', hand: 'thumbs', pressure: 3, motion: 'knead', dur: 80, armPose: 'along', paths: ['M 178 106 L 144 106', 'M 178 106 L 212 106'], muscles: 'Mięśnie międzykostne i stawy palców.', tip: 'Ulga po całym dniu w wąskich butach.', mistake: 'Szarpane ciągnięcie za palce.', ergo: 'Stabilny chwyt śródstopia.' },
+            { title: '5. Wyciszenie i drenaż stopy', cue: 'Zamknij powolnymi głaskaniami od palców po kostkę oraz lekkim przytrzymaniem stopy.', hand: 'full_palm', pressure: 1, motion: 'glide', dur: 50, armPose: 'along', paths: ['M 168 62 L 170 264', 'M 188 68 L 186 264'], muscles: 'Cała stopa.', tip: 'Owiń stopę ciepłym ręcznikiem po zakończeniu.', mistake: 'Zostawienie tłustych podeszw (ryzyko poślizgu!).', ergo: 'Spokojny finał.' }
+          ]
+        }
+      ];
+
+      const state = {
+        tab: 'atlas', mode: 'klasyczny', homeView: 'map', bodySide: 'back',
+        selectedPartId: null, activePart: null, stepIdx: 0, mobileVis: 'body',
+        svgPlaying: true, svgSpeed: 1, handPlaying: true,
+        timerRunning: false, timeLeft: 90, timerInterval: null,
+        autoNext: true, voiceOn: false, gongOn: true, wakeLock: null
+      };
+
+      const $ = id => document.getElementById(id);
+      const clearNode = el => { while (el && el.firstChild) el.removeChild(el.firstChild); };
+
+      function cloneSvgGroup(tplId, targetEl) {
+        clearNode(targetEl);
+        const src = $(tplId);
+        if (!src || !targetEl) return;
+        Array.from(src.childNodes).forEach(n => { if (n.nodeType === 1) targetEl.appendChild(n.cloneNode(true)); });
+      }
+
+      function formatTime(sec) {
+        const s = Math.max(0, Math.round(sec));
+        return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+      }
+
+      function playGong() {
+        if (!state.gongOn) return;
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          const ctx = new Ctx(), now = ctx.currentTime;
+          [432, 648].forEach((freq, i) => {
+            const osc = ctx.createOscillator(), gain = ctx.createGain();
+            osc.type = 'sine'; osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(i === 0 ? 0.16 : 0.06, now);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.4);
+            osc.connect(gain); gain.connect(ctx.destination);
+            osc.start(now); osc.stop(now + 1.45);
+          });
+        } catch (e) {}
+      }
+
+      function speakStep(text) {
+        if (!state.voiceOn || !('speechSynthesis' in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = 'pl-PL'; u.rate = 0.96;
+          window.speechSynthesis.speak(u);
+        } catch (e) {}
+      }
+
+      async function toggleWakeLock() {
+        const btn = $('util-wake');
+        if (state.wakeLock) {
+          try { await state.wakeLock.release(); } catch (e) {}
+          state.wakeLock = null; btn.classList.remove('on'); return;
+        }
+        if ('wakeLock' in navigator) {
+          try {
+            state.wakeLock = await navigator.wakeLock.request('screen');
+            btn.classList.add('on');
+            state.wakeLock.addEventListener('release', () => { state.wakeLock = null; btn.classList.remove('on'); });
+          } catch (e) {}
+        }
+      }
+
+      function renderPartsGrid() {
+        const grid = $('home-list-panel'), m = MODES[state.mode];
+        clearNode(grid);
+        PARTS.forEach(p => {
+          const totalMin = Math.round(p.steps.reduce((a, s) => a + s.dur * m.durMult, 0) / 60);
+          const btn = document.createElement('button');
+          btn.type = 'button'; btn.className = 'part-card';
+          btn.innerHTML = '<div><div class="part-card-top"><span class="part-card-name">' + p.name + '</span><span class="part-card-tag">' + p.tag + '</span></div><div class="part-card-sub">' + p.sub + '</div></div><div class="part-card-foot"><span>' + p.steps.length + ' kroków • ~' + totalMin + ' min</span><span>Rozpocznij →</span></div>';
+          btn.addEventListener('click', () => openSession(p.id));
+          grid.appendChild(btn);
+        });
+      }
+
+      function updateModeUI() {
+        const m = MODES[state.mode];
+        $('header-mode-text').textContent = m.label;
+        $('mode-banner-title').textContent = m.label + ':';
+        $('mode-banner-desc').textContent = m.desc;
+        document.querySelectorAll('#intensity-bar .seg-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-mode') === state.mode));
+        renderPartsGrid();
+        if (state.selectedPartId) selectPartOnMap(state.selectedPartId);
+        if (state.activePart) renderStep();
+      }
+
+      function selectPartOnMap(partId) {
+        const p = PARTS.find(x => x.id === partId);
+        if (!p) return;
+        state.selectedPartId = partId;
+        document.querySelectorAll('.body-zone, .ptr-label').forEach(el => el.classList.toggle('selected', el.getAttribute('data-part') === partId));
+        const m = MODES[state.mode], totalMin = Math.round(p.steps.reduce((a, s) => a + s.dur * m.durMult, 0) / 60);
+        $('launch-name').textContent = p.name;
+        $('launch-sub').textContent = p.steps.length + ' kroków • ~' + totalMin + ' min • ' + m.label;
+        $('launch-bar').classList.add('visible');
+      }
+
+      function switchTab(tabName) {
+        state.tab = tabName; stopTimer(); state.activePart = null;
+        $('view-session').style.display = 'none';
+        $('handsfree-dock').classList.remove('visible');
+        $('bottom-nav').style.display = 'block';
+        ['atlas', 'techniques', 'ergo', 'bhp'].forEach(t => $('tab-' + t).style.display = t === tabName ? 'block' : 'none');
+        document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.getAttribute('data-tab') === tabName));
+        if (tabName !== 'atlas') $('launch-bar').classList.remove('visible');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      let motionItems = [], svgLastTime = 0;
+      function showTooltip(text, isWarn) { $('tooltip-text').textContent = text; $('canvas-tooltip').classList.toggle('warn', !!isWarn); $('canvas-tooltip').classList.add('show'); }
+      function hideTooltip() { $('canvas-tooltip').classList.remove('show'); }
+
+      function openSession(partId) {
+        const p = PARTS.find(x => x.id === partId);
+        if (!p) return;
+        state.activePart = p; state.stepIdx = 0; stopTimer(); hideTooltip();
+
+        ['atlas', 'techniques', 'ergo', 'bhp'].forEach(t => $('tab-' + t).style.display = 'none');
+        $('launch-bar').classList.remove('visible');
+        $('bottom-nav').style.display = 'none';
+        $('view-session').style.display = 'block';
+        $('handsfree-dock').classList.add('visible');
+
+        $('sess-part-title').textContent = p.name;
+        $('prep-pos').textContent = p.prep.pos;
+        $('prep-anat').textContent = p.prep.anat;
+        $('prep-lymph').textContent = p.prep.lymph;
+        $('prep-caution').textContent = p.prep.caution;
+
+        cloneSvgGroup('tpl-base-' + p.id, $('svg-layer-base'));
+        cloneSvgGroup('tpl-caution-' + p.id, $('svg-layer-caution'));
+        $('svg-layer-caution').querySelectorAll('[data-caution]').forEach(el => {
+          el.style.cursor = 'pointer';
+          el.addEventListener('click', () => showTooltip('UWAGA: ' + el.getAttribute('data-caution'), true));
+        });
+
+        const lymphLayer = $('svg-layer-lymph'); clearNode(lymphLayer);
+        (p.lymph || []).forEach(pt => {
+          const c = document.createElementNS(SVG_NS, 'circle');
+          c.setAttribute('cx', pt.x); c.setAttribute('cy', pt.y); c.setAttribute('r', '5');
+          c.setAttribute('fill', 'rgba(0,229,255,0.22)'); c.setAttribute('stroke', '#00E5FF'); c.setAttribute('stroke-width', '1.2');
+          lymphLayer.appendChild(c);
+        });
+
+        const pinLayer = $('svg-layer-pins'), chipBar = $('trp-chips-bar');
+        clearNode(pinLayer); clearNode(chipBar);
+        (p.pins || []).forEach((pin, idx) => {
+          const num = idx + 1, g = document.createElementNS(SVG_NS, 'g');
+          g.setAttribute('class', 'trp-pin');
+          const halo = document.createElementNS(SVG_NS, 'circle');
+          halo.setAttribute('cx', pin.x); halo.setAttribute('cy', pin.y); halo.setAttribute('r', '10'); halo.setAttribute('fill', 'rgba(57,255,136,0.28)'); halo.setAttribute('class', 'trp-halo');
+          const dot = document.createElementNS(SVG_NS, 'circle');
+          dot.setAttribute('cx', pin.x); dot.setAttribute('cy', pin.y); dot.setAttribute('r', '8.5'); dot.setAttribute('fill', '#39FF88'); dot.setAttribute('stroke', '#04130A'); dot.setAttribute('stroke-width', '1.6');
+          const txt = document.createElementNS(SVG_NS, 'text');
+          txt.setAttribute('x', pin.x); txt.setAttribute('y', pin.y + 3.2); txt.setAttribute('text-anchor', 'middle'); txt.setAttribute('font-size', '9.5'); txt.setAttribute('font-weight', '800'); txt.setAttribute('fill', '#04130A'); txt.textContent = String(num);
+          g.appendChild(halo); g.appendChild(dot); g.appendChild(txt);
+          g.addEventListener('click', () => showTooltip('Punkt ' + num + ' — ' + pin.text, false));
+          pinLayer.appendChild(g);
+
+          const chip = document.createElement('button');
+          chip.type = 'button'; chip.className = 'trp-chip-btn';
+          chip.innerHTML = '<span class="trp-chip-num">' + num + '</span><span>' + pin.short + '</span>';
+          chip.addEventListener('click', () => showTooltip('Punkt ' + num + ' — ' + pin.text, false));
+          chipBar.appendChild(chip);
+        });
+
+        renderStep();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        setTimeout(resizeHand3D, 60);
+      }
+
+      function setupSvgMotion(step) {
+        const guidesLayer = $('svg-layer-guides'), motionLayer = $('svg-layer-motion');
+        clearNode(guidesLayer); clearNode(motionLayer); motionItems = [];
+        (step.paths || []).forEach((d, idx) => {
+          const track = document.createElementNS(SVG_NS, 'path');
+          track.setAttribute('d', d); track.setAttribute('fill', 'none');
+          track.setAttribute('stroke', 'rgba(0,229,255,0.42)'); track.setAttribute('stroke-width', '4.2');
+          track.setAttribute('stroke-linecap', 'round');
+          track.setAttribute('stroke-dasharray', step.motion === 'circle' ? '3 6' : '7 7');
+          guidesLayer.appendChild(track);
+
+          const len = track.getTotalLength ? track.getTotalLength() : 100;
+          const count = step.motion === 'press' ? 1 : 2;
+          for (let i = 0; i < count; i++) {
+            const g = document.createElementNS(SVG_NS, 'g');
+            g.setAttribute('filter', 'url(#neonGlow)');
+            if (step.motion === 'press') {
+              const r = document.createElementNS(SVG_NS, 'circle');
+              r.setAttribute('r', '10'); r.setAttribute('fill', 'rgba(0,229,255,0.28)'); r.setAttribute('stroke', '#00E5FF'); r.setAttribute('stroke-width', '2.4');
+              g.appendChild(r);
+            } else {
+              const arrow = document.createElementNS(SVG_NS, 'path');
+              arrow.setAttribute('d', 'M -8 -6 L 8 0 L -8 6 L -4 0 Z'); arrow.setAttribute('fill', '#00E5FF'); arrow.setAttribute('stroke', '#040B0F'); arrow.setAttribute('stroke-width', '1');
+              g.appendChild(arrow);
+            }
+            motionLayer.appendChild(g);
+            motionItems.push({ pathEl: track, len: len, el: g, t: (i / count + idx * 0.12) % 1, motion: step.motion });
+          }
+        });
+      }
+
+      function animateSVG(ts) {
+        if (!svgLastTime) svgLastTime = ts;
+        const dt = Math.min(0.05, (ts - svgLastTime) / 1000);
+        svgLastTime = ts;
+        if (state.activePart && state.svgPlaying && motionItems.length) {
+          const speed = 0.28 * state.svgSpeed * MODES[state.mode].speedMult;
+          motionItems.forEach(item => {
+            item.t = (item.t + dt * speed) % 1;
+            const d1 = item.t * item.len, d2 = Math.min(item.len, d1 + 2.5);
+            const p1 = item.pathEl.getPointAtLength(d1), p2 = item.pathEl.getPointAtLength(d2);
+            let x = p1.x, y = p1.y;
+            const ang = Math.atan2(p2.y - p1.y, p2.x - p1.x) * (180 / Math.PI);
+            if (item.motion === 'circle') {
+              const ca = item.t * Math.PI * 12; x += Math.cos(ca) * 7; y += Math.sin(ca) * 7;
+              item.el.setAttribute('transform', 'translate(' + x.toFixed(1) + ',' + y.toFixed(1) + ') rotate(' + (ca * 57.3 + 90).toFixed(1) + ')');
+            } else if (item.motion === 'knead') {
+              x += Math.sin(item.t * Math.PI * 10) * 6;
+              item.el.setAttribute('transform', 'translate(' + x.toFixed(1) + ',' + y.toFixed(1) + ') rotate(' + ang.toFixed(1) + ')');
+            } else if (item.motion === 'press') {
+              const s = 0.8 + 0.35 * Math.sin(ts * 0.005);
+              item.el.setAttribute('transform', 'translate(' + x.toFixed(1) + ',' + y.toFixed(1) + ') scale(' + s.toFixed(2) + ')');
+            } else {
+              item.el.setAttribute('transform', 'translate(' + x.toFixed(1) + ',' + y.toFixed(1) + ') rotate(' + ang.toFixed(1) + ')');
+            }
+          });
+        }
+        requestAnimationFrame(animateSVG);
+      }
+
+      function renderStep() {
+        const p = state.activePart; if (!p) return;
+        const step = p.steps[state.stepIdx], m = MODES[state.mode];
+        const handInfo = HAND_META[step.hand] || HAND_META.full_palm;
+        const armPose = ARM_POSES[step.armPose || 'along'];
+
+        $('sess-step-count').textContent = 'Krok ' + (state.stepIdx + 1) + ' / ' + p.steps.length + ' • ' + m.label;
+        $('sess-progress-fill').style.width = (((state.stepIdx + 1) / p.steps.length) * 100) + '%';
+        $('arm-pose-icon').innerHTML = armPose.svg;
+        $('arm-pose-title').textContent = armPose.title;
+        $('arm-pose-desc').textContent = armPose.desc;
+        $('step-title').textContent = step.title;
+        $('step-cue').textContent = step.cue;
+        $('m-hand').textContent = handInfo.short;
+        $('m-pace').textContent = m.pace;
+
+        const pVal = Math.max(1, Math.min(5, step.pressure + m.pDelta)), pWrap = $('m-pressure');
+        clearNode(pWrap);
+        for (let i = 1; i <= 5; i++) { const d = document.createElement('span'); d.className = 'dot' + (i <= pVal ? ' on' : ''); pWrap.appendChild(d); }
+
+        $('det-muscles').textContent = step.muscles;
+        $('det-tip').textContent = step.tip;
+        $('det-mistake').textContent = step.mistake;
+        $('det-ergo').textContent = step.ergo;
+        $('h3d-name').textContent = handInfo.name;
+        $('h3d-angle').textContent = handInfo.angle;
+        $('dock-prev').disabled = state.stepIdx === 0;
+        $('dock-next').disabled = state.stepIdx === p.steps.length - 1;
+
+        stopTimer();
+        state.timeLeft = Math.round(step.dur * m.durMult);
+        updateTimerUI();
+        setupSvgMotion(step);
+        applyHand3DPose(step.hand, step.motion);
+        speakStep(step.title + '. ' + step.cue);
+      }
+
+      function updateTimerUI() {
+        $('dock-time').textContent = formatTime(state.timeLeft);
+        $('dock-play-ico').textContent = state.timerRunning ? '❚❚' : '▶';
+        $('dock-timer-btn').classList.toggle('running', state.timerRunning);
+      }
+      function stopTimer() { state.timerRunning = false; if (state.timerInterval) { clearInterval(state.timerInterval); state.timerInterval = null; } updateTimerUI(); }
+      function toggleTimer() {
+        if (state.timerRunning) { stopTimer(); return; }
+        state.timerRunning = true; updateTimerUI();
+        state.timerInterval = setInterval(() => {
+          state.timeLeft--;
+          if (state.timeLeft <= 0) {
+            playGong(); stopTimer();
+            if (state.autoNext && state.activePart && state.stepIdx < state.activePart.steps.length - 1) {
+              state.stepIdx++; renderStep(); setTimeout(toggleTimer, 650);
+            }
+          } else { updateTimerUI(); }
+        }, 1000);
+      }
+
+      /* ================= SCULPTED 360° 3D HAND ENGINE (THREE.JS) ================= */
+      const h3d = {
+        ready: false, renderer: null, scene: null, camera: null, handRoot: null, wristPivot: null,
+        skinPlane: null, contactRing: null, zones: {}, fingerJoints: [], thumbJoints: [],
+        activeType: 'full_palm', activeMotion: 'glide', showSurface: true,
+        theta: 0.72, phi: 1.08, radius: 6.2, dragging: false, lastX: 0, lastY: 0, clock: 0
+      };
+
+      function createPalmTexture() {
+        const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+        const g = c.getContext('2d');
+        const grad = g.createRadialGradient(256, 275, 30, 256, 256, 270);
+        grad.addColorStop(0, '#E4B89D'); grad.addColorStop(0.65, '#CFA084'); grad.addColorStop(1, '#B38368');
+        g.fillStyle = grad; g.fillRect(0, 0, 512, 512);
+        g.strokeStyle = 'rgba(90, 48, 30, 0.38)'; g.lineWidth = 4.5; g.lineCap = 'round';
+        g.beginPath(); g.moveTo(115, 170); g.quadraticCurveTo(255, 195, 395, 152); g.stroke();
+        g.beginPath(); g.moveTo(125, 238); g.quadraticCurveTo(250, 274, 370, 296); g.stroke();
+        g.beginPath(); g.moveTo(155, 252); g.quadraticCurveTo(208, 355, 168, 448); g.stroke();
+        const tex = new THREE.CanvasTexture(c); tex.needsUpdate = true; return tex;
+      }
+
+      function initHand3D() {
+        const canvas = $('hand3d-canvas'), wrap = $('hand3d-wrap');
+        if (typeof THREE === 'undefined' || !canvas) { $('h3d-fallback').style.display = 'flex'; return; }
+        try {
+          const w = wrap.clientWidth || 340, h = wrap.clientHeight || 300;
+          const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+          renderer.setSize(w, h, false);
+
+          const scene = new THREE.Scene();
+          const camera = new THREE.PerspectiveCamera(36, w / h, 0.1, 100);
+          scene.add(new THREE.AmbientLight(0xE8EEF8, 0.75));
+          const keyL = new THREE.DirectionalLight(0xFFF6EC, 1.05); keyL.position.set(5, 8, 6); scene.add(keyL);
+          const rimL = new THREE.DirectionalLight(0x00E5FF, 0.55); rimL.position.set(-6, 4, -5); scene.add(rimL);
+          const fillL = new THREE.DirectionalLight(0xDCE6F5, 0.48); fillL.position.set(0, -6, 3); scene.add(fillL);
+
+          const planeGroup = new THREE.Group();
+          const planeMesh = new THREE.Mesh(
+            new THREE.PlaneGeometry(7.2, 7.2),
+            new THREE.MeshStandardMaterial({ color: 0x1A202C, roughness: 0.75, transparent: true, opacity: 0.52, side: THREE.DoubleSide })
+          );
+          planeMesh.rotation.x = -Math.PI / 2; planeMesh.position.y = -0.02; planeGroup.add(planeMesh);
+          const grid = new THREE.GridHelper(6.6, 12, 0x00E5FF, 0x262D3B);
+          grid.material.opacity = 0.25; grid.material.transparent = true; planeGroup.add(grid);
+          const ringMesh = new THREE.Mesh(
+            new THREE.RingGeometry(0.62, 0.82, 48),
+            new THREE.MeshBasicMaterial({ color: 0x00E5FF, transparent: true, opacity: 0.78, side: THREE.DoubleSide })
+          );
+          ringMesh.rotation.x = -Math.PI / 2; ringMesh.position.y = 0.01; planeGroup.add(ringMesh);
+          scene.add(planeGroup);
+
+          const palmTex = createPalmTexture();
+          const baseSkinMat = new THREE.MeshStandardMaterial({ color: 0xDFB398, roughness: 0.5, metalness: 0.04 });
+          const nailMat = new THREE.MeshStandardMaterial({ color: 0xF5D9CC, roughness: 0.28, metalness: 0.05 });
+          const makeZoneMat = useTex => new THREE.MeshStandardMaterial({
+            map: useTex ? palmTex : null, color: 0xDFB398, emissive: 0x000000, emissiveIntensity: 0, roughness: 0.46, metalness: 0.05
+          });
+
+          const zMats = {
+            palm: makeZoneMat(true), heel: makeZoneMat(false), thumbTip: makeZoneMat(false),
+            fingerTips: makeZoneMat(false), fingerVentral: makeZoneMat(false),
+            knuckles: makeZoneMat(false), ulnar: makeZoneMat(false), forearm: makeZoneMat(false)
+          };
+
+          const handRoot = new THREE.Group(), wristPivot = new THREE.Group();
+          handRoot.add(wristPivot); scene.add(handRoot);
+
+          const forearm = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.56, 2.5, 24), zMats.forearm);
+          forearm.rotation.x = Math.PI / 2; forearm.scale.set(1.18, 1.0, 0.72); forearm.position.set(0, 0.42, -1.75);
+          wristPivot.add(forearm);
+
+          const wrist = new THREE.Mesh(new THREE.SphereGeometry(0.46, 20, 16), baseSkinMat);
+          wrist.scale.set(1.18, 0.66, 0.9); wrist.position.set(0, 0.38, -0.52); wristPivot.add(wrist);
+
+          // Sculpted rounded organic palm silhouette (ExtrudeGeometry)
+          const pShape = new THREE.Shape();
+          pShape.moveTo(-0.56, -0.44);
+          pShape.quadraticCurveTo(-0.82, -0.05, -0.76, 0.56);
+          pShape.quadraticCurveTo(-0.70, 1.05, -0.52, 1.12);
+          pShape.lineTo(0.54, 1.04);
+          pShape.quadraticCurveTo(0.76, 0.92, 0.76, 0.34);
+          pShape.quadraticCurveTo(0.74, -0.26, 0.48, -0.44);
+          pShape.closePath();
+          const palmGeo = new THREE.ExtrudeGeometry(pShape, { depth: 0.22, bevelEnabled: true, bevelThickness: 0.09, bevelSize: 0.08, bevelSegments: 4 });
+          const palmCore = new THREE.Mesh(palmGeo, baseSkinMat);
+          palmCore.rotation.x = Math.PI / 2; palmCore.position.set(0, 0.54, 0.02);
+          wristPivot.add(palmCore);
+
+          // Palmar surface pad with palm creases (glows for full_palm)
+          const palmUnder = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.68, 0.08, 28), zMats.palm);
+          palmUnder.scale.set(1.06, 1.0, 1.04); palmUnder.position.set(0, 0.23, 0.44);
+          wristPivot.add(palmUnder);
+
+          // Heel of palm + thenar pad (glows strongly for heel + full_palm)
+          const heelPad = new THREE.Mesh(new THREE.SphereGeometry(0.46, 22, 16), zMats.heel);
+          heelPad.scale.set(1.52, 0.52, 1.02); heelPad.position.set(0, 0.24, -0.22); wristPivot.add(heelPad);
+          const thenarPad = new THREE.Mesh(new THREE.SphereGeometry(0.40, 20, 16), zMats.heel);
+          thenarPad.scale.set(0.95, 0.58, 1.32); thenarPad.position.set(-0.50, 0.27, 0.10); wristPivot.add(thenarPad);
+
+          const ulnarStrip = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.20, 1.65, 16), zMats.ulnar);
+          ulnarStrip.rotation.x = Math.PI / 2; ulnarStrip.position.set(0.76, 0.34, 0.32); wristPivot.add(ulnarStrip);
+
+          const fingerSpecs = [
+            { x: -0.56, z: 1.12, l1: 0.62, l2: 0.44, l3: 0.34, r: 0.155 },
+            { x: -0.19, z: 1.18, l1: 0.70, l2: 0.50, l3: 0.36, r: 0.16 },
+            { x:  0.19, z: 1.14, l1: 0.65, l2: 0.46, l3: 0.34, r: 0.155 },
+            { x:  0.55, z: 1.02, l1: 0.50, l2: 0.36, l3: 0.28, r: 0.135 }
+          ];
+          h3d.fingerJoints = [];
+          fingerSpecs.forEach(sp => {
+            const j1 = new THREE.Group(); j1.position.set(sp.x, 0.36, sp.z); wristPivot.add(j1);
+            j1.add(new THREE.Mesh(new THREE.SphereGeometry(sp.r * 1.15, 16, 14), zMats.knuckles));
+            const s1 = new THREE.Mesh(new THREE.CylinderGeometry(sp.r * 0.92, sp.r, sp.l1, 16), zMats.fingerVentral);
+            s1.rotation.x = Math.PI / 2; s1.position.z = sp.l1 * 0.5; j1.add(s1);
+
+            const j2 = new THREE.Group(); j2.position.z = sp.l1; j1.add(j2);
+            j2.add(new THREE.Mesh(new THREE.SphereGeometry(sp.r * 0.98, 14, 12), zMats.knuckles));
+            const s2 = new THREE.Mesh(new THREE.CylinderGeometry(sp.r * 0.82, sp.r * 0.92, sp.l2, 16), zMats.fingerVentral);
+            s2.rotation.x = Math.PI / 2; s2.position.z = sp.l2 * 0.5; j2.add(s2);
+
+            const j3 = new THREE.Group(); j3.position.z = sp.l2; j2.add(j3);
+            const s3 = new THREE.Mesh(new THREE.CylinderGeometry(sp.r * 0.72, sp.r * 0.82, sp.l3, 16), zMats.fingerTips);
+            s3.rotation.x = Math.PI / 2; s3.position.z = sp.l3 * 0.5; j3.add(s3);
+            const tip = new THREE.Mesh(new THREE.SphereGeometry(sp.r * 0.76, 16, 14), zMats.fingerTips);
+            tip.position.z = sp.l3; j3.add(tip);
+            const nail = new THREE.Mesh(new THREE.BoxGeometry(sp.r * 1.1, 0.03, sp.l3 * 0.65), nailMat);
+            nail.position.set(0, sp.r * 0.72, sp.l3 * 0.65); j3.add(nail);
+
+            h3d.fingerJoints.push({ j1: j1, j2: j2, j3: j3 });
+          });
+
+          const tj1 = new THREE.Group(); tj1.position.set(-0.74, 0.30, 0.22); tj1.rotation.y = -0.58; wristPivot.add(tj1);
+          const ts1 = new THREE.Mesh(new THREE.CylinderGeometry(0.165, 0.195, 0.58, 16), baseSkinMat);
+          ts1.rotation.x = Math.PI / 2; ts1.position.z = 0.29; tj1.add(ts1);
+          const tj2 = new THREE.Group(); tj2.position.z = 0.58; tj1.add(tj2);
+          const ts2 = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.165, 0.44, 16), zMats.thumbTip);
+          ts2.rotation.x = Math.PI / 2; ts2.position.z = 0.22; tj2.add(ts2);
+          const tBall = new THREE.Mesh(new THREE.SphereGeometry(0.155, 16, 14), zMats.thumbTip);
+          tBall.position.z = 0.44; tj2.add(tBall);
+          const tNail = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.03, 0.24), nailMat);
+          tNail.position.set(0, 0.14, 0.28); tj2.add(tNail);
+
+          h3d.thumbJoints = [tj1, tj2]; h3d.renderer = renderer; h3d.scene = scene; h3d.camera = camera;
+          h3d.handRoot = handRoot; h3d.wristPivot = wristPivot; h3d.skinPlane = planeGroup;
+          h3d.contactRing = ringMesh; h3d.zones = zMats; h3d.ready = true;
+
+          const onDown = (x, y) => { h3d.dragging = true; h3d.lastX = x; h3d.lastY = y; };
+          const onMove = (x, y) => {
+            if (!h3d.dragging) return;
+            h3d.theta -= (x - h3d.lastX) * 0.011;
+            h3d.phi = Math.max(0.12, Math.min(Math.PI - 0.12, h3d.phi - (y - h3d.lastY) * 0.011));
+            h3d.lastX = x; h3d.lastY = y;
+          };
+          const onUp = () => { h3d.dragging = false; };
+          canvas.addEventListener('mousedown', e => onDown(e.clientX, e.clientY));
+          window.addEventListener('mousemove', e => onMove(e.clientX, e.clientY));
+          window.addEventListener('mouseup', onUp);
+          canvas.addEventListener('touchstart', e => { if (e.touches.length === 1) onDown(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+          canvas.addEventListener('touchmove', e => { if (e.touches.length === 1) { e.preventDefault(); onMove(e.touches[0].clientX, e.touches[0].clientY); } }, { passive: false });
+          window.addEventListener('touchend', onUp);
+
+          if ('ResizeObserver' in window) new ResizeObserver(resizeHand3D).observe(wrap);
+          window.addEventListener('resize', resizeHand3D);
+          applyHand3DPose('full_palm', 'glide');
+          animateHand3D();
+        } catch (err) {
+          $('h3d-fallback').style.display = 'flex';
+        }
+      }
+
+      function resizeHand3D() {
+        if (!h3d.ready) return;
+        const wrap = $('hand3d-wrap'), w = wrap.clientWidth, h = wrap.clientHeight;
+        if (w < 10 || h < 10) return;
+        h3d.renderer.setSize(w, h, false);
+        h3d.camera.aspect = w / h;
+        h3d.camera.updateProjectionMatrix();
+      }
+
+      function setZoneGlow(mat, active) {
+        if (!mat) return;
+        if (active) { mat.color.setHex(0x66F5FF); mat.emissive.setHex(0x00D8FF); mat.emissiveIntensity = 0.88; }
+        else { mat.color.setHex(0xDFB398); mat.emissive.setHex(0x000000); mat.emissiveIntensity = 0; }
+      }
+
+      function applyHand3DPose(handType, motionType) {
+        h3d.activeType = handType; h3d.activeMotion = motionType;
+        if (!h3d.ready) return;
+        Object.values(h3d.zones).forEach(m => setZoneGlow(m, false));
+        const wp = h3d.wristPivot;
+        wp.position.set(0, 0.14, 0); wp.rotation.set(0, 0, 0);
+        h3d.fingerJoints.forEach(f => { f.j1.rotation.set(0.06, 0, 0); f.j2.rotation.set(0.08, 0, 0); f.j3.rotation.set(0.06, 0, 0); });
+        h3d.thumbJoints[0].rotation.set(0.05, -0.58, 0); h3d.thumbJoints[1].rotation.set(0.05, 0, 0);
+
+        if (handType === 'full_palm') {
+          setZoneGlow(h3d.zones.palm, true); setZoneGlow(h3d.zones.heel, true);
+          setZoneGlow(h3d.zones.fingerVentral, true); setZoneGlow(h3d.zones.fingerTips, true); setZoneGlow(h3d.zones.thumbTip, true);
+        } else if (handType === 'heel') {
+          wp.rotation.x = -0.46; wp.position.y = 0.16;
+          h3d.fingerJoints.forEach(f => { f.j1.rotation.x = -0.25; f.j2.rotation.x = -0.1; });
+          setZoneGlow(h3d.zones.heel, true);
+        } else if (handType === 'thumbs') {
+          wp.rotation.set(0.45, 0.28, -0.22); wp.position.set(0.38, 0.62, -0.15);
+          h3d.fingerJoints.forEach(f => { f.j1.rotation.x = 0.72; f.j2.rotation.x = 0.75; });
+          h3d.thumbJoints[0].rotation.set(0.32, -0.35, 0);
+          setZoneGlow(h3d.zones.thumbTip, true);
+        } else if (handType === 'fingertips') {
+          wp.rotation.x = 0.42; wp.position.set(0, 0.88, -0.65);
+          h3d.fingerJoints.forEach(f => { f.j1.rotation.x = 0.48; f.j2.rotation.x = 0.52; f.j3.rotation.x = 0.25; });
+          setZoneGlow(h3d.zones.fingerTips, true);
+        } else if (handType === 'knuckles') {
+          wp.rotation.x = 0.35; wp.position.set(0, 0.65, -0.35);
+          h3d.fingerJoints.forEach(f => { f.j1.rotation.x = 1.25; f.j2.rotation.x = 1.28; f.j3.rotation.x = 0.75; });
+          h3d.thumbJoints[0].rotation.set(0.45, -0.18, 0);
+          setZoneGlow(h3d.zones.knuckles, true);
+        } else if (handType === 'pinch') {
+          wp.rotation.set(0.32, 0.18, 0.22); wp.position.set(0.15, 0.85, -0.42);
+          h3d.fingerJoints.forEach(f => { f.j1.rotation.x = 0.65; f.j2.rotation.x = 0.55; });
+          h3d.thumbJoints[0].rotation.set(0.55, -0.22, -0.32);
+          setZoneGlow(h3d.zones.thumbTip, true); setZoneGlow(h3d.zones.fingerTips, true);
+        } else if (handType === 'ulnar') {
+          wp.rotation.z = -1.35; wp.position.set(-0.32, 0.85, 0);
+          setZoneGlow(h3d.zones.ulnar, true);
+        } else if (handType === 'forearm') {
+          wp.rotation.set(0.05, 0.45, 0); wp.position.set(0.25, 0.08, 1.35);
+          setZoneGlow(h3d.zones.forearm, true);
+        }
+      }
+
+      function animateHand3D() {
+        requestAnimationFrame(animateHand3D);
+        if (!h3d.ready) return;
+        if (state.handPlaying) {
+          h3d.clock += 0.025 * state.svgSpeed;
+          const t = h3d.clock; let ox = 0, oy = 0, oz = 0;
+          if (h3d.activeMotion === 'glide') oz = Math.sin(t) * 0.75;
+          else if (h3d.activeMotion === 'circle') { ox = Math.cos(t * 1.9) * 0.36; oz = Math.sin(t * 1.9) * 0.36; }
+          else if (h3d.activeMotion === 'knead') { ox = Math.sin(t * 1.7) * 0.28; oy = Math.abs(Math.sin(t * 1.7)) * 0.14; oz = Math.cos(t * 1.7) * 0.24; }
+          else if (h3d.activeMotion === 'press') oy = Math.sin(t * 1.4) * 0.08;
+          h3d.handRoot.position.set(ox, oy, oz);
+          if (h3d.contactRing) { const sc = 0.92 + 0.14 * Math.sin(t * 2.2); h3d.contactRing.scale.set(sc, sc, 1); }
+        }
+        const r = h3d.radius;
+        h3d.camera.position.set(r * Math.sin(h3d.phi) * Math.sin(h3d.theta), r * Math.cos(h3d.phi), r * Math.sin(h3d.phi) * Math.cos(h3d.theta));
+        h3d.camera.lookAt(0, 0.35, 0.25);
+        if (h3d.skinPlane) h3d.skinPlane.visible = h3d.showSurface && h3d.phi < Math.PI * 0.52;
+        h3d.renderer.render(h3d.scene, h3d.camera);
+      }
+
+      function bindEvents() {
+        document.querySelectorAll('#intensity-bar .seg-btn').forEach(btn => btn.addEventListener('click', () => { state.mode = btn.getAttribute('data-mode'); updateModeUI(); }));
+        document.querySelectorAll('#home-view-bar .seg-btn').forEach(btn => btn.addEventListener('click', () => {
+          state.homeView = btn.getAttribute('data-view');
+          document.querySelectorAll('#home-view-bar .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+          $('home-map-panel').style.display = state.homeView === 'map' ? 'block' : 'none';
+          $('home-list-panel').style.display = state.homeView === 'list' ? 'grid' : 'none';
+          if (state.homeView === 'list') $('launch-bar').classList.remove('visible');
+        }));
+        document.querySelectorAll('#side-toggle .seg-btn').forEach(btn => btn.addEventListener('click', () => {
+          state.bodySide = btn.getAttribute('data-side');
+          document.querySelectorAll('#side-toggle .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+          $('svg-body-back').style.display = state.bodySide === 'back' ? 'block' : 'none';
+          $('svg-body-front').style.display = state.bodySide === 'front' ? 'block' : 'none';
+        }));
+        document.querySelectorAll('.body-zone, .ptr-label').forEach(el => el.addEventListener('click', () => selectPartOnMap(el.getAttribute('data-part'))));
+        $('btn-start-session').addEventListener('click', () => { if (state.selectedPartId) openSession(state.selectedPartId); });
+        document.querySelectorAll('.nav-tab').forEach(btn => btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab'))));
+        $('btn-back').addEventListener('click', () => switchTab('atlas'));
+        $('prep-toggle').addEventListener('click', () => { $('prep-toggle').classList.toggle('open'); $('prep-body').classList.toggle('open'); });
+        document.querySelectorAll('#mobile-vis-bar .seg-btn').forEach(btn => btn.addEventListener('click', () => {
+          state.mobileVis = btn.getAttribute('data-vis');
+          document.querySelectorAll('#mobile-vis-bar .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+          $('card-vis-body').classList.toggle('mobile-hidden', state.mobileVis !== 'body');
+          $('card-vis-hand').classList.toggle('mobile-hidden', state.mobileVis !== 'hand');
+          if (state.mobileVis === 'hand') setTimeout(resizeHand3D, 40);
+        }));
+        $('tooltip-close').addEventListener('click', hideTooltip);
+        $('btn-svg-play').addEventListener('click', () => { state.svgPlaying = !state.svgPlaying; $('btn-svg-play').textContent = state.svgPlaying ? '❚❚ Pauza' : '▶ Start'; });
+        document.querySelectorAll('#svg-speed-bar .sp-btn').forEach(btn => btn.addEventListener('click', () => {
+          state.svgSpeed = parseFloat(btn.getAttribute('data-speed')) || 1;
+          document.querySelectorAll('#svg-speed-bar .sp-btn').forEach(b => b.classList.toggle('active', b === btn));
+        }));
+        $('btn-h3d-play').addEventListener('click', () => { state.handPlaying = !state.handPlaying; $('btn-h3d-play').textContent = state.handPlaying ? '❚❚' : '▶'; });
+        document.querySelectorAll('#cam-presets .cam-btn').forEach(btn => btn.addEventListener('click', () => {
+          const cam = btn.getAttribute('data-cam');
+          if (cam === 'surface') { h3d.showSurface = !h3d.showSurface; btn.classList.toggle('active', h3d.showSurface); return; }
+          if (cam === 'reset') { h3d.theta = 0.72; h3d.phi = 1.08; }
+          else if (cam === 'bottom') { h3d.theta = 0.15; h3d.phi = 2.68; }
+          else if (cam === 'side') { h3d.theta = 1.57; h3d.phi = 1.32; }
+          else if (cam === 'top') { h3d.theta = 0.0; h3d.phi = 0.22; }
+        }));
+        $('dock-timer-btn').addEventListener('click', toggleTimer);
+        $('dock-prev').addEventListener('click', () => { if (state.activePart && state.stepIdx > 0) { state.stepIdx--; renderStep(); } });
+        $('dock-next').addEventListener('click', () => { if (state.activePart && state.stepIdx < state.activePart.steps.length - 1) { state.stepIdx++; renderStep(); } });
+        $('util-auto').addEventListener('click', () => { state.autoNext = !state.autoNext; $('util-auto').classList.toggle('on', state.autoNext); });
+        $('util-voice').addEventListener('click', () => {
+          state.voiceOn = !state.voiceOn; $('util-voice').classList.toggle('on', state.voiceOn);
+          if (!state.voiceOn && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+        });
+        $('util-gong').addEventListener('click', () => { state.gongOn = !state.gongOn; $('util-gong').classList.toggle('on', state.gongOn); });
+        $('util-wake').addEventListener('click', toggleWakeLock);
+      }
+
+      function init() { bindEvents(); updateModeUI(); initHand3D(); requestAnimationFrame(animateSVG); }
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+      else init();
+    })();
+  </script>
+</body>
+</html>
